@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#241b25"><meta name="description" content="A SolarSPELL engineering case study by Naif Lohani, with a live SQLite workbench for metadata-driven search.">
+<title>SolarSPELL Case Study — Naif Lohani</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/d3.min.js" defer></script><script src="vendor/sql-wasm.js" defer></script><script src="vendor/tom-select.complete.min.js" defer></script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body id="top" class="case-study">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" href="index.html#experience"><span aria-hidden="true">✳</span> Naif Lohani</a>
+    <nav aria-label="Case study"><a href="#workbench">Workbench</a><a href="#notes">Field notes</a><a href="#history">Commit log</a></nav>
+    <div class="mast-tools">
+      <label class="theme-picker"><span>Theme</span>
+        <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <a class="organization" href="https://solarspell.org/" aria-label="SolarSPELL website" title="SolarSPELL website"><img src="solarspell-icon.png" width="29" height="32" alt=""></a>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section id="contributions" class="case-hero" aria-labelledby="title">
+  <div class="sunset" aria-hidden="true">
+    <svg viewBox="0 0 1000 520" preserveAspectRatio="xMaxYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="sun-glow" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7d98e"/><stop offset=".5" stop-color="#edb753"/><stop offset="1" stop-color="#d27b58"/></linearGradient>
+        <linearGradient id="grid-ink" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a1c6b9"/><stop offset="1" stop-color="#598b83" stop-opacity="0"/></linearGradient>
+        <mask id="solar-bands"><circle cx="702" cy="236" r="148" fill="white"/><path d="M540 263h324m-324 17h324m-324 19h324m-324 22h324m-324 27h324m-324 30h324" fill="none" stroke="black" stroke-width="7"/></mask>
+      </defs>
+      <g fill="#f7d98e" opacity=".66"><circle cx="500" cy="94" r="2"/><circle cx="871" cy="131" r="2"/><circle cx="941" cy="73" r="2.5"/><circle cx="815" cy="64" r="1.4"/><circle cx="535" cy="159" r="1.4"/></g>
+      <path d="M909 182v20m-10-10h20M575 90v14m-7-7h14" stroke="#f7d98e" fill="none"/>
+      <g class="sunset-sun"><circle cx="702" cy="236" r="148" fill="url(#sun-glow)" mask="url(#solar-bands)"/></g>
+      <path d="M0 404 150 359 234 388 361 333 447 388 516 362 573 402 678 388 751 398 833 344 893 370 961 327 1000 340V520H0Z" fill="#35313c"/>
+      <path d="M0 415 215 399 321 411 480 382 574 413 670 398 754 411 875 376 1000 390V520H0Z" fill="#25353a"/>
+      <path d="M0 416H1000V520H0Z" fill="#241e2a"/>
+      <path d="M0 416H1000" stroke="#b58f7a" opacity=".55"/>
+      <g fill="none" stroke="url(#grid-ink)" opacity=".65"><path d="M700 416-65 520M700 416l-450 104m450-104L460 520m240-104-62 104m62-104 105 104M700 416l300 104m-300-104 500 104"/><path class="sunset-scan" d="M0 422H1000M0 430H1000M0 443H1000M0 462H1000M0 490H1000M0 520H1000"/></g>
+    </svg>
+  </div>
+  <div id="search" class="wrap case-intro">
+    <p class="eyebrow"><span class="dash"></span>Case study / Offline search</p>
+    <h1 id="title">SolarSPELL<em>.</em></h1>
+    <p class="lede">I replaced ten hard-coded dropdowns with one template loop. Add a metadata category in the workbench to see what changes for a reader.</p>
+    <div class="hero-links"><a class="button primary" href="#workbench">Run the simulator <span aria-hidden="true">↓</span></a><a class="underlink" href="#notes">Read field notes</a></div>
+  </div>
+</section>
+<section class="bench-section section" id="workbench"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><span class="dash"></span>01 / Live demo</p><h2>Filter workbench<span>.</span></h2></div><p>Add <strong>Audience</strong>, select <strong>Students</strong>, then switch to <strong>Hard-coded</strong> to see which filter disappears.</p></div>
+<div class="workbench">
+<div class="instrument-bar"><span class="small"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="4" width="18" height="14" rx="1"/><path d="m5 8 3 3-3 3m5 0h5"/></svg> Simulation console</span><span class="engine-state" id="engine">Opening SQLite</span></div>
+<noscript>This simulator requires JavaScript. The engineering notes and commit log are available below.</noscript>
+<div class="bench-grid"><section class="catalog"><div class="panel-head"><span class="small">Input / SQLite</span><button class="plain reset" id="reset" type="button" disabled>↺ &nbsp;Reset</button></div><h3>Metadata catalog</h3><p class="panel-copy">Edit the categories available to this sample library.</p>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Values</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+<button id="add" type="button" class="button light" disabled><b aria-hidden="true">+</b> Add category</button></section>
+<section class="preview"><div class="panel-head"><span class="small">Output / Search page</span><span class="count" id="filter-count"></span></div><h3>Search preview</h3><div role="group" aria-label="Search implementation" class="switch"><button id="dynamic" aria-pressed="true">Metadata-driven</button><button id="legacy" aria-pressed="false">Hard-coded</button></div>
+<div id="filters" class="filters"></div><details class="results"><summary id="result-count">Sample results</summary><ul id="results"></ul></details></section></div>
+<div class="readout" role="status" id="readout">Loading the sample catalog…</div>
+<details class="query"><summary>Inspect the discovery query</summary><div><p>Rust reads the category names, then binds each name to a second query for its values. Askama repeats one form control per category.</p><pre><code>SELECT DISTINCT type_name FROM metadata_type
+WHERE type_name IS NOT NULL
+ORDER BY type_name COLLATE NOCASE;
+
+SELECT DISTINCT meta_name FROM metadata
+WHERE type_name = ?1
+ORDER BY meta_name COLLATE NOCASE;</code></pre></div></details>
+</div></div></section>
+<section class="section wrap notes" id="notes"><div class="section-head"><div><p class="eyebrow"><span class="dash"></span>02 / Implementation</p><h2>Field notes<span>.</span></h2></div></div>
+<div class="note-grid">
+<article><p class="small">Search &amp; discovery</p><h3>Finding the right resource</h3><p>I ranked exact title matches first, followed by title prefixes and full-text hits. Readers can also narrow a collection by metadata with an empty search field.</p><a href="#c-0017f60">0017f60</a> <a href="#c-f6ffedd">f6ffedd</a> <a href="#c-2cc4de4">2cc4de4</a></article>
+<article id="reader"><p class="small">Reader experience</p><h3>Keeping your place</h3><p>A reader can type to find a value in a long dropdown. I also carried selected filters into pagination links and reopened the advanced controls on the next visit to a filtered URL.</p><a href="#c-e304eeb">e304eeb</a> <a href="#c-8d30964">8d30964</a> <a href="#c-b9447e0">b9447e0</a></article>
+<article id="logging"><p class="small">Usage logging</p><h3>Recording library activity</h3><p>I moved search-event writes into a background task and consolidated usage logging into one module. At startup, the logger checks the table and adds columns for new metadata categories.</p><a href="#c-76ec3cc">76ec3cc</a> <a href="#c-6d46631">6d46631</a></article>
+</div>
+<details class="architecture"><summary>How a catalog entry becomes a filter</summary>
+<figure class="plate"><svg class="machine" id="machine" viewBox="0 0 560 332" role="img" aria-label="Exploded schematic of the SQLite catalog, Rust discovery layer, and rendered search filters"></svg>
+<figcaption><span class="caption">SQLite → Rust → Askama</span><button id="assembly" type="button" aria-pressed="false"><span>Collapse layers</span></button></figcaption></figure>
+</details></section>
+<section class="section history" id="history"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><span class="dash"></span>03 / Repository history</p><h2>Commit log<span>.</span></h2></div><p>11 commits by Dospoint0 on <code>naifs_branch</code>.</p></div><div id="ledger">
+<details class="commit" id="c-c8612a5"><summary><time datetime="2025-10-24">2025-10-24</time><span class="commit-name">Moved pagination into Rust</span><span class="hash">c8612a5</span></summary><p>Built the advanced search handler and calculated page boundaries on the server, so the template receives the current page, neighboring pages, and total.</p></details>
+<details class="commit" id="c-2cc4de4"><summary><time datetime="2025-12-05">2025-12-05</time><span class="commit-name">Generated filters from metadata</span><span class="hash">2cc4de4</span></summary><p>Replaced individually written search controls with a category loop. The Rust handler discovers category names and distinct values in SQLite, then passes each pair to Askama.</p></details>
+<details class="commit" id="c-0017f60"><summary><time datetime="2026-02-09">2026-02-09</time><span class="commit-name">Ranked exact and prefix matches first</span><span class="hash">0017f60</span></summary><p>Updated the search query and database support for full-text lookup. Title equality and title prefixes take priority when ordering matches.</p></details>
+<details class="commit" id="c-8d30964"><summary><time datetime="2026-02-09">2026-02-09</time><span class="commit-name">Kept filters across result pages</span><span class="hash">8d30964</span></summary><p>Carried selected filters into pagination links and restored the selected values when rendering the next page.</p></details>
+<details class="commit" id="c-f6ffedd"><summary><time datetime="2026-02-09">2026-02-09</time><span class="commit-name">Enabled filter-only searches</span><span class="hash">f6ffedd</span></summary><p>Made the full-text join conditional so visitors can browse with a metadata filter and an empty keyword field.</p></details>
+<details class="commit" id="c-0fd6f32"><summary><time datetime="2026-02-16">2026-02-16</time><span class="commit-name">Fixed the homepage search field</span><span class="hash">0fd6f32</span></summary><p>Corrected the class on the homepage search bar so the intended styles apply.</p></details>
+<details class="commit" id="c-e304eeb"><summary><time datetime="2026-03-02">2026-03-02</time><span class="commit-name">Made long option lists searchable</span><span class="hash">e304eeb</span></summary><p>Integrated Tom Select into the generated dropdowns, letting readers type to find a value. The workbench uses the same library.</p></details>
+<details class="commit" id="c-b9447e0"><summary><time datetime="2026-06-08">2026-06-08</time><span class="commit-name">Restored advanced filter visibility</span><span class="hash">b9447e0</span></summary><p>Reopened advanced fields for incoming filter parameters and aligned the result count’s tokenization with the search query.</p></details>
+<details class="commit" id="c-e9836c5"><summary><time datetime="2026-06-08">2026-06-08</time><span class="commit-name">Started the search logging module</span><span class="hash">e9836c5</span></summary><p>Introduced the module file for the subsequent search-event implementation.</p></details>
+<details class="commit" id="c-76ec3cc"><summary><time datetime="2026-06-10">2026-06-10</time><span class="commit-name">Recorded search events in SQLite</span><span class="hash">76ec3cc</span></summary><p>Captured the query, filters, and result count in a search event and moved SQLite writes into a blocking task.</p></details>
+<details class="commit" id="c-6d46631"><summary><time datetime="2026-09-23">2026-09-23</time><span class="commit-name">Generalized usage logging</span><span class="hash">6d46631</span></summary><p>Consolidated logging into one module. Startup discovers metadata, normalizes column names, and extends the usage table for new categories.</p></details>
+</div></div></section>
+</main>
+<div class="case-footer"><footer class="wrap"><a href="index.html#experience">← Back to résumé</a><a href="https://solarspell.org/">SolarSPELL ↗</a><a href="#top">Back to top ↑</a></footer></div>
+<dialog id="editor" aria-labelledby="dialog-title"><form id="category-form"><div class="panel-head"><span class="small">Metadata catalog</span><button class="icon-btn" type="button" id="close" aria-label="Close dialog">×</button></div><h3 id="dialog-title">Add category</h3><label for="name">Category name</label><input id="name" required maxlength="60" autocomplete="off"><label for="values">Values <small>One per line</small></label><textarea id="values" rows="4" maxlength="1600"></textarea><p id="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="plain danger" id="remove">Remove category</button><button type="submit" class="button primary" id="save">Add category</button></div></form></dialog>
+</body></html>

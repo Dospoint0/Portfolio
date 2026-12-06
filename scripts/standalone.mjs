@@ -5,7 +5,10 @@ const read = (file, encoding = "utf8") =>
   readFileSync(new URL(file, site), encoding);
 const uri = (file, type) =>
   "data:" + type + ";base64," + read(file, null).toString("base64");
-let html = read("index.html");
+let html = read("solarspell.html").replaceAll(
+  'href="index.html#experience"',
+  'href="https://dospoint0.github.io/Portfolio/#experience"',
+);
 const css = read("style.css").replace(
   /url\((?:["'])?(vendor\/[^)'"]+)(?:["'])?\)/g,
   (_, file) =>

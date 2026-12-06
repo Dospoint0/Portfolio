@@ -11,7 +11,7 @@
     const dark =
       preference === "dark" || (preference === "system" && systemDark.matches);
     root.style.colorScheme = dark ? "dark" : "light";
-    chromeColor.content = dark ? "#171c1b" : "#f8f7f1";
+    chromeColor.content = dark ? "#271e23" : "#f6ead1";
     const picker = document.getElementById("theme");
     if (picker) picker.value = preference;
   }

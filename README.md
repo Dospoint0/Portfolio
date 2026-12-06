@@ -1,56 +1,34 @@
-# Naif Lohani · My work at SolarSPELL
+# Naif Lohani · Software Engineering Portfolio
 
-[Open the live showcase](https://dospoint0.github.io/SolarSPELL_Showcase/)
+[Open the live portfolio](https://dospoint0.github.io/Portfolio/)
 
-An internship portfolio covering search and discovery, reader experience, and usage logging for the SolarSPELL offline digital library. The contribution index links to each feature or engineering note. Add future contributions to this index and give each corresponding section a unique anchor in `site/index.html`.
+The homepage presents Naif Lohani’s full software engineering résumé: the SolarSPELL internship, four engineering projects, education and honors, club leadership, and technical and spoken-language skills. It includes a searchable skills index, a browser-only scheduling illustration, chapter navigation, and a print layout for printing or saving as PDF. The core résumé is HTML and remains readable without JavaScript. The five-color background ribbon follows horizontal and vertical runs with rounded right-angle bends on desktop, and a straight path on portrait screens. With reduced motion enabled or JavaScript off, only its opening segment is shown.
 
-The theme picker follows the device by default and remembers an explicit light or dark choice when browser storage is available. Open **SolarSPELL Portfolio.html** directly in a modern browser. It includes all fonts, code, and the SQLite engine, and works offline.
+## SolarSPELL case study
 
-## Try the change
+The existing SolarSPELL exhibit is available at `site/solarspell.html`, linked from Work Experience. Explore search and discovery, reader experience, usage logging, and all 11 internship commits attributed to Dospoint0 on `naifs_branch` through `6d46631`. **SolarSPELL Portfolio.html** is the same case study packaged as an offline file with its fonts, JavaScript, and SQLite engine included.
 
 1. Open **Run the simulator** and choose **Add category**. Keep the suggested Audience category and its two values.
-2. Select **Students** in the new filter to see four matching sample records. Switch to **Hard-coded** to see the missing control.
-3. Rename Language to Locale. The metadata-driven form follows the new name and preserves record associations. The fixed form still offers Language. Edit the values, remove a category, or reset the database to repeat the experiment.
+2. Select **Students** in the new filter to see four matching fictional records. Switch to **Hard-coded** to see the missing control.
+3. Rename Language to Locale. The metadata-driven form follows the new name and keeps record associations. The fixed form still offers Language. Edit the values, remove a category, or reset to repeat the experiment.
 
-## What the exhibit models
+The workbench runs the discovery queries with SQLite compiled to WebAssembly. Rust discovers categories from `metadata_type` and their values from `metadata`, and Askama renders a control for each category. The historical template went from ten select declarations in `c8612a5` (including four placeholders) to one in a category loop in `2cc4de4`. Physical log-table column discovery is separate and covered in the field notes. Custom vocabulary starts unassigned; all edits are in memory for the current visit. The source application’s databases and usage logs are excluded.
 
-The search implementation discovers logical categories from distinct names in `metadata_type` and their values from `metadata`. Rust collects the results into categories that Askama iterates over. Physical log-table column discovery is a separate part of the internship work, covered in the field notes.
-
-The workbench executes the two discovery queries with SQLite compiled to WebAssembly. Both modes use the same eight fictional resources. A three-category baseline models the earlier fixed set of form fields. Values for each available field come from the same catalog in both modes. The comparison counts missing and obsolete category names. The historical template went from ten separate select declarations in c8612a5, including four placeholders, to one declaration inside a category loop in 2cc4de4.
-
-Sample records have predefined example tags for Format, Language, Subject, and Audience. Custom vocabulary starts unassigned. Renaming a category retains existing record associations and deleting a value drops its associations. All edits are in memory for the current visit.
-
-## Source and local development
-
-The source of the exhibit is in `site/`. D3 plots and animates the mechanical schematic, Tom Select provides searchable controls, and sql.js runs SQLite. The organization icon comes from the project’s existing `static/assets/images/logo_full.png`. The schematic and author monogram are drawn in code. All runtime assets are vendored. Third-party licenses are in `site/vendor/`.
-
-Run these commands from the project directory:
+## Local development
 
 ```sh
 node scripts/check.mjs
 python3 -m http.server 8000 --directory site
 ```
 
-Open http://localhost:8000/. Regenerate the portable HTML after making changes:
+Open http://localhost:8000/. Edit `site/index.html` for résumé content and `site/portfolio.css` / `site/portfolio.js` for styling and interactions. After editing the case study, regenerate its offline edition with `node scripts/standalone.mjs`.
 
-```sh
-node scripts/standalone.mjs
-```
+To run browser checks locally, install `playwright-core@1.56.1` and Chrome, then start `python3 -m http.server 8000` from the repository root and run `node scripts/browser-check.cjs`. Set `CHROME_EXECUTABLE` to use a different Chromium installation or `PORTFOLIO_TEST_URL` to point the checks at a different local URL (include the trailing slash).
 
 ## GitHub Pages
 
-The repository publishes from the root of its `gh-pages` branch. Push edits to `main`. The included workflow checks the SQLite behavior, exercises both editions in Chrome, and publishes the tested `site/` tree to `gh-pages`. It then requests a Pages build and checks the published homepage against the checkout. You can also launch the workflow from the Actions tab. Relative asset URLs support project Pages paths.
+The workflow runs catalog and browser checks, publishes the tested `site/` tree to the root of `gh-pages`, and verifies the public homepage against the checkout. Push to `main` or run the workflow from the Actions tab. Relative URLs work under a GitHub Pages project path.
 
-## Provenance
+## Assets and provenance
 
-The commit log covers all 11 commits authored as Dospoint0 on `naifs_branch` through `6d46631`. Verify them in the internship checkout with:
-
-```sh
-git log naifs_branch --author=Dospoint0 --reverse --oneline
-git diff c8612a5 2cc4de4 -- src/advanced_search.rs templates/search.html
-git show 6d46631 -- src/usage_logging.rs
-```
-
-The history and code descriptions were checked against the local repository. The exhibit ships original sample records and commit summaries. The source application's databases and usage logs are excluded.
-
-D3 7.9.0, Tom Select 2.5.2, sql.js distribution commit `3067bdf1a0e292d5ad2bf2835358a5379fe878b4`, Instrument Serif, and Inter are bundled with their license texts.
+D3 7.9.0, Tom Select 2.5.2, sql.js distribution commit `3067bdf1a0e292d5ad2bf2835358a5379fe878b4`, Instrument Serif, and Inter are vendored in `site/vendor/` alongside their license texts. The SolarSPELL icon is from the project’s `static/assets/images/logo_full.png`. The homepage uses a crop of [Vintage Poster with Computers by vvstudio](https://www.magnific.com/free-vector/vintage-poster-with-computers_1064906.htm). The sunset is drawn in SVG, with muted gold and teal taking their cue from [SolarSPELL’s SPELLY artwork](https://solarspell.org/students-contribute-fresh-graphics-library-content-training-tools). The schematic and monogram are drawn in code.

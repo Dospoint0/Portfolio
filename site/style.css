@@ -17,15 +17,15 @@
 }
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f8f7f1, #171c1b);
-  --panel: light-dark(#efeee6, #202725);
-  --field: light-dark(#fcfbf6, #252d2a);
-  --ink: light-dark(#272b26, #edece0);
-  --muted: light-dark(#596057, #b9c2b6);
-  --rule: light-dark(#cfcec1, #414b46);
-  --border: light-dark(#a9ad9d, #657168);
-  --orange: light-dark(#a94422, #f3a177);
-  --selected: light-dark(#e5e9d9, #37463a);
+  --paper: light-dark(#f6ead1, #271e23);
+  --panel: light-dark(#ead9b9, #322831);
+  --field: light-dark(#fff3dd, #3b3039);
+  --ink: light-dark(#351f1a, #fff0d7);
+  --muted: light-dark(#654b42, #d8c1b4);
+  --rule: light-dark(#c9b59e, #624b51);
+  --border: light-dark(#947460, #a58786);
+  --orange: light-dark(#9c3d2a, #efac83);
+  --selected: light-dark(#dce0c4, #3b4a47);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --serif: Instrument, Georgia, serif;
   --sans: Inter, Arial, sans-serif;
@@ -1075,3 +1075,80 @@ button:disabled {
     scroll-behavior: auto;
   }
 }
+
+/* Retro exhibit treatment: sun gold and dusty teal echo SPELLY without
+   importing the mascot's saturated brand colors. */
+.case-study .wrap { width: min(76rem, 90%); }
+.case-study .mast { background: var(--paper); }
+.case-study .brand {
+  font: 700 .86rem/1.15 var(--mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.case-study .brand span { color: var(--orange); font-size: 1.5rem; }
+.case-study .bar nav { gap: clamp(.85rem, 2.4vw, 2rem); }
+.case-study .bar nav a { font-weight: 650; }
+.case-study .organization { background: #351f1a; border-color: #8a654b; border-radius: 0; }
+.case-study .organization:hover { background: #554036; }
+.case-study .theme-picker select, .case-study .button { border-radius: 0; }
+.case-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: clamp(25rem, 37vw, 34rem);
+  background: linear-gradient(156deg, #30232f, #3b3341 55%, #537a78 100%);
+  color: #fff1d9;
+}
+.sunset { position: absolute; inset: 0 0 0 auto; width: min(100%, 71rem); z-index: -2; pointer-events: none; }
+.sunset svg { display: block; width: 100%; height: 100%; }
+.case-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #271e27 0%, #2b2029f4 25%, #2e232cba 42%, transparent 69%);
+}
+.case-intro { padding-block: clamp(3rem, 7vw, 5.5rem); }
+.case-intro .eyebrow, .case-intro h1 em { color: #edb753; }
+.case-intro .dash { background: #edb753; }
+.case-intro h1 { font-size: clamp(4.1rem, 10vw, 9.2rem); margin-left: -.025em; }
+.case-intro h1 em::before { content: none; }
+.case-intro .lede { max-width: 36ch; color: #f6e4cc; }
+.case-intro .hero-links { flex-wrap: wrap; gap: .7rem 1.4rem; }
+.case-intro .button.primary { color: #351f1a; background: #edb753; border-color: #edb753; }
+.case-intro .button.primary:hover { background: #f7d98e; }
+.case-intro .underlink { text-decoration-color: #edb753; }
+.case-intro .underlink:hover { color: #f7d98e; }
+.case-intro :focus-visible { outline-color: #edb753; }
+.case-study .section { padding-block: clamp(2.5rem, 5.5vw, 4.8rem); }
+.case-study .section-head h2 { font-size: clamp(3.2rem, 6.1vw, 5.65rem); }
+.case-study .bench-section { background: var(--paper); }
+.case-study .workbench { background: var(--field); box-shadow: .4rem .4rem 0 var(--rule); }
+.case-study .instrument-bar { background: #393039; color: #fff1d9; border-bottom: 3px solid #c28a42; }
+.case-study .engine-state.ready::before { background: #adc8a8; }
+.case-study .notes { border-top: 1px solid var(--rule); }
+.case-study .note-grid article { border-top-color: var(--orange); }
+.architecture { margin-top: 1.65rem; border-block: 1px solid var(--rule); }
+.architecture > summary { padding-block: .85rem; font-weight: 650; }
+.architecture > summary:hover { color: var(--orange); }
+.architecture .plate { max-width: 35rem; margin: 0 0 1rem; background-color: #eee2c8; background-image: radial-gradient(#bdad93 .68px, transparent .85px); }
+.case-study .case-footer { background: #351f1a; color: #f6ead1; }
+.case-study footer { gap: .6rem 1.4rem; border-top: 0; padding-block: 1.2rem; font-size: .85rem; }
+
+@media (max-width: 720px) {
+  .case-study .case-hero { min-height: 0; }
+  .sunset { width: 100%; height: 17rem; }
+  .case-hero::before { background: linear-gradient(180deg, transparent 0%, #2c2128a1 38%, #271e27 59%); }
+  .case-intro { padding-top: 11.75rem; padding-bottom: 2rem; }
+  .case-intro h1 { font-size: clamp(3.55rem, 15vw, 6.3rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sunset-sun { animation: sun-settle 3.6s cubic-bezier(.23,.65,.3,1) both; }
+  .sunset-scan { animation: horizon-scan 3.6s ease-out both; }
+  @keyframes sun-settle { from { transform: translateY(-34px); opacity: .62; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes horizon-scan { from { transform: translateY(-7px); opacity: .22; } to { transform: translateY(0); opacity: 1; } }
+}
+@media print { .sunset { display: none; } }
