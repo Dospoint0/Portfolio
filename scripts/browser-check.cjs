@@ -120,8 +120,8 @@ async function checkPortfolio(page, url) {
   const tutor = page.locator('#writing-tutor');
   assert.ok(await tutor.getByRole('heading', { name: 'Writing Tutor' }).isVisible());
   assert.match(await tutor.innerText(), /January 2025\s*–\s*May 2026/i);
-  assert.equal(await tutor.getByRole('link', { name: 'Academic Support Network at ASU' }).getAttribute('href'), 'https://tutoring.asu.edu/');
-  assert.equal(await page.getByRole('link', { name: 'SolarSPELL Initiative at ASU', exact: true }).getAttribute('href'), 'https://solarspell.org/');
+  assert.equal(await tutor.getByRole('link', { name: 'Academic Support Network, Arizona State University' }).getAttribute('href'), 'https://tutoring.asu.edu/');
+  assert.equal(await page.getByRole('link', { name: 'SolarSPELL Initiative, Arizona State University', exact: true }).getAttribute('href'), 'https://solarspell.org/');
 
   // Content that was removed must stay gone.
   const body = await page.locator('body').innerText();
@@ -197,7 +197,7 @@ async function checkPortfolio(page, url) {
   await search.fill('unknown-skill');
   assert.match(await page.locator('.skill-status').innerText(), /No matching skills/);
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await page.locator('#skill-list li:visible').count(), 56);
+  assert.equal(await page.locator('#skill-list li:visible').count(), 41);
   assert.ok(await page.locator('.club-stat').isVisible());
   assert.ok(await tutor.isVisible());
   await page.emulateMedia({ media: 'screen' });
@@ -282,7 +282,7 @@ async function checkTrail(page, url) {
     );
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(home);
-    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 56);
+    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 41);
     assert.ok(await staticPage.getByRole('link', { name: 'Open case study' }).isVisible());
     assert.ok(await staticPage.locator('#pipe-sync').isVisible() && await staticPage.locator('#pipe-ask').isVisible());
     assert.equal(await staticPage.locator('.pipeline-steps li p:visible').count(), 14);
