@@ -38,7 +38,7 @@
     "description": "Software engineer working on backend services, systems and AI.",
     "url": "https://naiflohani.com/Portfolio/",
     "image": "https://naiflohani.com/Portfolio/og-image.png",
-    "sameAs": ["https://github.com/Dospoint0", "https://naiflohani.com/"],
+    "sameAs": ["https://github.com/Dospoint0", "https://www.linkedin.com/in/naif-lohani-201076259/", "https://naiflohani.com/"],
     "address": {"@type": "PostalAddress", "addressLocality": "Riyadh", "addressCountry": "SA"},
     "worksFor": {"@type": "Organization", "name": "SolarSPELL Initiative at ASU", "url": "https://solarspell.org/"},
     "alumniOf": [
@@ -116,15 +116,15 @@
     </div></section>
 
     <section id="projects" class="chapter projects" aria-labelledby="projects-title"><div class="frame">
-      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 02 / PROJECT EXPERIENCE</p><h2 id="projects-title">Selected <em>builds.</em></h2><p>Five projects spanning local AI, real-time applications, offline web apps, desktop tools, and self-hosted infrastructure.</p></div>
+      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 02 / PROJECT EXPERIENCE</p><h2 id="projects-title">Selected <em>builds.</em></h2><p>Five projects spanning local AI, real-time collaboration, desktop and browser tools, self-hosted infrastructure, and offline web apps.</p></div>
       <div class="project-grid">
         <article id="archivist" class="project-card project-feature" data-reveal="rise">
           <div class="feature-copy">
             <div>
               <p class="kicker">01 / LOCAL AI <b class="badge">In development</b></p>
-              <h3>Archivist</h3>
-              <p>A local multimodal RAG assistant for a folder of notes, such as an Obsidian vault. <strong>Sync</strong> turns audio, images, PDFs, and Markdown into text companions saved next to the originals, then builds a search index. <strong>Ask</strong> answers with one-sentence claims, each backed by a quote from a cited note. Original files are never edited.</p>
-              <p class="stack">Python · Rust · PyO3/maturin · txtai · llama.cpp · PyMuPDF · Typer</p>
+              <h3>Archivist</h3><p class="org">Local Multimodal RAG Assistant</p>
+              <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> answers with one-sentence claims, each backed by a quote from a cited note. Original files are never edited.</p>
+              <p class="stack">Python · Rust/PyO3 · llama.cpp · whisper.cpp · txtai · CUDA</p>
               <p class="project-links"><a href="https://github.com/Dospoint0/archivist">Source on GitHub <span aria-hidden="true">↗</span></a></p>
             </div>
             <ul class="impact">
@@ -182,7 +182,26 @@
           <p class="stack">React 19 · TypeScript · SpacetimeDB · Cloudflare Workers · LiveKit · Playwright</p>
           <p class="project-links"><a href="https://naiflohani.com/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="miqat" class="project-card" data-reveal="right"><p class="kicker">03 / OFFLINE WEB APP</p><h3>Miqat</h3>
+        <article id="spinal-board" class="project-card" data-reveal="right"><p class="kicker">03 / DESKTOP &amp; BROWSER APP</p><h3>Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
+          <p>A desktop and browser app for composing animated characters, images, and video into interactive wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, a click reaction, and audio, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
+          <ul class="impact">
+            <li>Supports Spine 3.7 through 4.1 skeletons by loading the matching runtime for each one.</li>
+            <li>Export writes a static package containing only the assets the scene uses, plus a Wallpaper Engine project file and a ZIP.</li>
+            <li>Electron desktop app with a Windows installer on GitHub Releases, plus a browser edition, with Playwright end-to-end tests.</li>
+          </ul>
+          <p class="stack">Electron · JavaScript · Node.js</p>
+          <p class="project-links"><a href="https://naiflohani.com/spinal-board/">Open the browser edition <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
+        </article>
+        <article id="game-server" class="project-card" data-reveal="left"><p class="kicker">04 / INFRASTRUCTURE</p><h3>Self-Hosted Game &amp; Collaboration Server</h3>
+          <p>An Ubuntu cloud server I run that hosts Foundry Virtual Tabletop and its modules, with Tailscale for private access.</p>
+          <ul class="impact">
+            <li>LiveKit for video calls, Syncthing to keep the server in sync with my local machine, and two-copy backups.</li>
+            <li>Published <a href="https://github.com/Dospoint0/escapeR">escapeR</a>, an MIT-licensed Foundry VTT module (v12–v14) that stops chosen windows, such as LiveKit camera pop-outs, from closing when Esc is pressed.</li>
+          </ul>
+          <p class="stack">Ubuntu · Tailscale · Syncthing · LiveKit · Node.js</p>
+          <p class="project-links"><a href="https://github.com/Dospoint0/escapeR">escapeR source <span aria-hidden="true">↗</span></a></p>
+        </article>
+        <article id="miqat" class="project-card" data-reveal="right"><p class="kicker">05 / OFFLINE WEB APP</p><h3>Miqat</h3>
           <p>A live prayer-times wallpaper with a studio site for designing, previewing, and downloading it. Times are calculated on the device and nothing is sent to a server. It runs in Wallpaper Engine, Lively Wallpaper, a browser, or on Hyprland and Sway through a Python launcher.</p>
           <ul class="impact">
             <li>TypeScript engine around the PrayTime library, with 11 calculation methods, Hijri dates, and English or Arabic with right-to-left layout. Tests compare its output with published timetables.</li>
@@ -191,26 +210,6 @@
           </ul>
           <p class="stack">TypeScript · JavaScript · esbuild · Canvas · Service Worker · Python</p>
           <p class="project-links"><a href="https://naiflohani.com/wallprayer/">Open the live studio <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/wallprayer">Source <span aria-hidden="true">↗</span></a></p>
-        </article>
-        <article id="spinal-board" class="project-card" data-reveal="left"><p class="kicker">04 / DESKTOP APP</p><h3>Spinal Board</h3>
-          <p>A creator tool for animated, interactive desktop wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, a click reaction, and audio, then export a self-contained offline wallpaper for Lively Wallpaper, Octos, or Wallpaper Engine.</p>
-          <ul class="impact">
-            <li>Supports Spine 3.7 through 4.1 skeletons by loading the matching runtime for each one.</li>
-            <li>Export writes a static package containing only the assets the scene uses, plus a Wallpaper Engine project file and a ZIP.</li>
-            <li>Electron app released as a Windows installer on GitHub Releases, with Playwright end-to-end tests.</li>
-          </ul>
-          <p class="stack">JavaScript · Electron · esbuild · Spine WebGL · Playwright</p>
-          <p class="project-links"><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
-        </article>
-        <article id="game-server" class="project-card" data-reveal="right"><p class="kicker">05 / INFRASTRUCTURE</p><h3>Self-Hosted Game &amp; Collaboration Server</h3>
-          <p>An Ubuntu server I run that hosts Foundry VTT and its modules, with private access through Tailscale.</p>
-          <ul class="impact">
-            <li>LiveKit handles video calls and serves game files.</li>
-            <li>Syncthing keeps the server in sync with my local machine, and backups use the local machine as a second copy.</li>
-            <li>Published <a href="https://github.com/Dospoint0/escapeR">escapeR</a>, an MIT-licensed Foundry VTT module (v12–v14) that stops chosen windows, such as LiveKit camera pop-outs, from closing when Esc is pressed.</li>
-          </ul>
-          <p class="stack">Ubuntu · Foundry VTT · Tailscale · LiveKit · Syncthing · JavaScript</p>
-          <p class="project-links"><a href="https://github.com/Dospoint0/escapeR">escapeR source <span aria-hidden="true">↗</span></a></p>
         </article>
       </div>
     </div></section>

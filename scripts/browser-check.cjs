@@ -131,6 +131,10 @@ async function checkPortfolio(page, url) {
   assert.equal(await page.locator('a[href^="tel:"]').count(), 0);
   assert.match(body, /Riyadh, Saudi Arabia/i);
   assert.equal(await page.getByRole('link', { name: 'Download resume (PDF)' }).getAttribute('href'), 'Naif-Lohani-Resume.pdf');
+  const resume = await page.request.get(new URL('Naif-Lohani-Resume.pdf', page.url()).href);
+  assert.equal(resume.status(), 200);
+  assert.match(resume.headers()['content-type'], /application\/pdf/);
+  assert.equal((await resume.body()).subarray(0, 5).toString(), '%PDF-');
 
   // Metadata for link previews and search engines.
   const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
@@ -182,6 +186,8 @@ async function checkPortfolio(page, url) {
   assert.equal(await page.locator('#scheduler').getByRole('link', { name: /live app/ }).getAttribute('href'), 'https://naiflohani.com/scheduler/');
   assert.equal(await page.locator('#miqat').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://naiflohani.com/wallprayer/');
   assert.equal(await page.locator('.project-card').count(), 5);
+  assert.equal(await page.locator('#spinal-board').getByRole('link', { name: /browser edition/ }).getAttribute('href'), 'https://naiflohani.com/spinal-board/');
+  assert.deepEqual(await page.locator('.project-card').evaluateAll((cards) => cards.map((card) => card.id)), ['archivist', 'scheduler', 'spinal-board', 'game-server', 'miqat']);
 
   await page.getByRole('link', { name: 'Skills', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Find a skill' });
