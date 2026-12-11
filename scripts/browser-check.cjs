@@ -214,43 +214,70 @@ async function checkPortfolio(page, url) {
 }
 
 async function checkTrail(page, url) {
-  const measure = () => page.locator('#trail-reveal path').evaluate((path) => {
-    const length = path.getTotalLength();
-    const tip = path.getPointAtLength(length - Number(path.getAttribute('stroke-dashoffset')));
-    const lanes = [...document.querySelectorAll('.retro-trail g path')];
-    const width = lanes.at(-1).getPointAtLength(0).x - lanes[0].getPointAtLength(0).x + Number(lanes[0].getAttribute('stroke-width'));
-    const colors = lanes.map((lane) => getComputedStyle(lane).stroke);
-    // A descending centerline with separated horizontal levels cannot cross itself.
-    const depths = Array.from({ length: 101 }, (_, i) => path.getPointAtLength(length * i / 100).y);
-    const descends = depths.every((y, i) => i === 0 || y >= depths[i - 1] - .01);
-    return { tipX: tip.x, tipY: tip.y, startY: innerHeight / 3, center: document.documentElement.clientWidth / 2, route: path.getAttribute('d'), width, colors, descends };
+  const ribbon = () => page.evaluate(() => {
+    const trail = document.querySelector('.retro-trail');
+    const { head, visible, length, band, halo, spacing, crossed, crossings } = trail.ribbon;
+    return { head, visible, length, band, halo, spacing, crossed, crossings, top: trail.getBoundingClientRect().top, width: trail.clientWidth, height: trail.clientHeight };
   });
+  // Read a canvas pixel in CSS coordinates.
+  const pixel = (x, y) => page.evaluate(([x, y]) => {
+    const canvas = document.querySelector('.retro-trail canvas');
+    const ratio = canvas.width / canvas.clientWidth;
+    return [...canvas.getContext('2d').getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data];
+  }, [x, y]);
+  const scrollToFraction = (fraction) => page.evaluate((fraction) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * fraction, behavior: 'instant' }), fraction);
+
   await page.goto(url);
   await page.locator('.retro-trail[data-drawn]').waitFor();
-  const start = await measure();
-  assert.match(start.route, /^M[\d.,]+(?:\s+(?:[HV][\d.]+|A[\d.,]+ 0 0 [01] [\d.,]+))+$/);
-  assert.ok(start.route.includes(' H') && start.route.includes(' A') && start.descends);
-  assert.ok(start.width >= 240, `Desktop ribbon should be at least 240px, got ${start.width}`);
-  assert.deepEqual(start.colors, ['rgb(129, 22, 56)', 'rgb(11, 121, 120)', 'rgb(252, 182, 50)', 'rgb(242, 114, 56)', 'rgb(195, 35, 39)']);
-  assert.ok(Math.abs(start.tipX - start.center) < 1 && Math.abs(start.tipY - start.startY) < 1);
-  await page.evaluate(() => scrollTo({ top: 720, behavior: 'instant' }));
-  await page.waitForFunction(() => {
-    const path = document.querySelector('#trail-reveal path');
-    return path.getPointAtLength(path.getTotalLength() - Number(path.getAttribute('stroke-dashoffset'))).y > innerHeight / 3 + 200;
-  });
-  assert.ok(Math.abs((await measure()).tipX - start.center) > 5);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await page.waitForFunction(() => Number(document.querySelector('#trail-reveal path').getAttribute('stroke-dashoffset')) > 0 && Number(document.documentElement.style.getPropertyValue('--progress')) === 0);
-  assert.ok(Math.abs((await measure()).tipY - start.startY) < 1);
+  const start = await ribbon();
+  // The ribbon opens as a straight run from the top centre to a third of the way down.
+  assert.ok(Math.abs(start.head[0] - start.width / 2) < 1 && Math.abs(start.head[1] - start.height / 3) < 1);
+  assert.ok(start.band >= 60 && start.band <= 100, `Desktop ribbon should be 60–100px wide, got ${start.band}`);
+  const lanes = [];
+  for (let i = 0; i < 5; i++) lanes.push(await pixel(start.width / 2 + (i - 2) * start.spacing, start.height / 6));
+  assert.deepEqual(lanes.map((p) => p.slice(0, 3).join()), ['129,22,56', '11,121,120', '252,182,50', '242,114,56', '195,35,39']);
+
+  // Scrolling lengthens the ribbon on a fixed background instead of moving it.
+  await scrollToFraction(.4);
+  await page.waitForFunction((v) => document.querySelector('.retro-trail').ribbon.visible > v + 200, start.visible);
+  const middle = await ribbon();
+  assert.equal(middle.top, 0);
+  assert.ok(Math.hypot(middle.head[0] - start.head[0], middle.head[1] - start.head[1]) > 50);
+
+  // At the end the whole route is laid and crosses itself, alternately going over and under.
+  await scrollToFraction(1);
+  await page.waitForFunction(() => { const r = document.querySelector('.retro-trail').ribbon; return Math.abs(r.visible - r.length) < 1; });
+  const end = await ribbon();
+  assert.equal(end.top, 0);
+  assert.ok(end.length > 2 * (end.width + end.height), `Route too short: ${end.length}`);
+  assert.ok(end.crossings.length >= 2 && end.crossed === end.crossings.length);
+  assert.ok(end.crossings.some((c) => c.newerOver) && end.crossings.some((c) => !c.newerOver));
+  for (const c of end.crossings) {
+    // The strand on top is unbroken at the crossing. The strand underneath is
+    // cut back past the top strand's edge, leaving a clear gap, then resumes.
+    const [dx, dy] = c.overHorizontal ? [0, 1] : [1, 0];
+    const gap = end.band / 2 + end.halo / 2;
+    const beyond = end.band / 2 + end.halo + end.spacing * 1.5;
+    const where = `crossing at ${c.x},${c.y}`;
+    assert.equal((await pixel(c.x, c.y))[3], 255, where);
+    assert.equal((await pixel(c.x + dx * gap, c.y + dy * gap))[3], 0, `gap on one side of the ${where}`);
+    assert.equal((await pixel(c.x - dx * gap, c.y - dy * gap))[3], 0, `gap on the other side of the ${where}`);
+    assert.equal((await pixel(c.x + dx * beyond, c.y + dy * beyond))[3], 255, `under strand resumes after the ${where}`);
+    assert.equal((await pixel(c.x + dy * gap, c.y + dx * gap))[3], 255, `top strand is unbroken at the ${where}`);
+  }
+
+  // Scrolling back up retracts it to the opening run.
+  await scrollToFraction(0);
+  await page.waitForFunction((v) => Math.abs(document.querySelector('.retro-trail').ribbon.visible - v) < 1, start.visible);
 
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.waitForFunction(() => !document.querySelector('#trail-reveal path').getAttribute('d').includes(' A'));
-  await page.evaluate(() => scrollTo({ top: 720, behavior: 'instant' }));
-  await page.waitForFunction(() => Number(document.documentElement.style.getPropertyValue('--progress')) > 0);
-  const portrait = await measure();
-  assert.match(portrait.route, /^M[\d.,]+\s+V[\d.]+$/);
-  assert.ok(portrait.width >= 103, `Portrait ribbon should be at least 103px, got ${portrait.width}`);
-  assert.ok(Math.abs(portrait.tipX - portrait.center) < 1 && portrait.tipY > portrait.startY + 200);
+  await page.waitForFunction(() => document.querySelector('.retro-trail').ribbon.band < 60);
+  await scrollToFraction(.8);
+  await page.waitForFunction(() => document.querySelector('.retro-trail').ribbon.crossed > 0);
+  const portrait = await ribbon();
+  assert.ok(portrait.band >= 35 && portrait.band <= 60, `Portrait ribbon should be 35–60px wide, got ${portrait.band}`);
+  assert.ok(portrait.length > 1.5 * (portrait.width + portrait.height));
+  assert.equal(portrait.top, 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.retro-trail:not([data-drawn])').waitFor();
   assert.ok(await page.locator('.retro-stem').isVisible());
