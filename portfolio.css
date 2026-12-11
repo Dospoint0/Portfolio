@@ -23,7 +23,7 @@ button{cursor:pointer}
 .frame{width:min(100% - clamp(2rem,9vw,9rem),76rem);margin-inline:auto}
 .skip{position:fixed;z-index:10;top:1rem;left:1rem;padding:.5rem 1rem;background:var(--light);transform:translateY(-200%)}
 .skip:focus{transform:none}
-.masthead{position:sticky;top:0;z-index:5;background:var(--paper);background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line)}
+.masthead{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 .mast-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.75rem}
 .wordmark{font:700 .86rem/1.15 var(--mono);letter-spacing:.075em;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:.45rem}
 .wordmark span{font-size:1.55rem;color:var(--rust)}
@@ -57,12 +57,20 @@ h1 em span{color:inherit}
 .quick-inner strong{font:400 clamp(1.25rem,2.45vw,2rem)/1.15 var(--serif)}
 .chapter{padding-block:clamp(3.5rem,8vw,7rem);overflow:clip}
 .chapter-head{margin-bottom:clamp(1.75rem,4vw,3.4rem)}
+/* Every block of text sits on an opaque card, like the project cards, so the
+   background ribbon only shows in the gutters between them. */
+.hero-copy,.chapter-head,.role,.tutor-role,.timeline-card,.skill-controls,.skill-group{background:var(--light);border:1px solid var(--line)}
+.hero-copy{padding:clamp(1.4rem,3.5vw,2.75rem)}
+.chapter-head{width:fit-content;max-width:100%;padding:clamp(1.1rem,3vw,2rem) clamp(1.25rem,3.5vw,2.5rem)}
+.chapter-head>:last-child{margin-bottom:0}
+.leadership .chapter-head{width:auto;padding:0;background:none;border:0}
+.timeline-card{padding:clamp(1.3rem,3.5vw,2.5rem)}
 .chapter-head p:last-child{max-width:52ch;margin-bottom:0}
 h2{font-size:clamp(3.35rem,8vw,7.2rem);letter-spacing:-.035em;line-height:.88;margin-bottom:.24em}
 h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .role{display:grid;grid-template-columns:1.55fr 1fr;border:1px solid var(--line)}
 .role-copy,.feature{padding:clamp(1.3rem,3.5vw,3rem)}
-.tutor-role{margin-top:1rem;border:1px solid var(--line);background:#fff3ddbb}
+.tutor-role{margin-top:1rem}
 .org{font-weight:750}
 .impact{margin-bottom:0;padding-left:1.3em}
 .impact li+li{margin-top:.35em}
@@ -132,16 +140,16 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .leadership .chapter-head{margin-bottom:0}
 .club-stat{text-align:center;border:1px solid #f6ead18c;padding:1.3rem;box-shadow:inset 0 0 0 .4rem #803627,inset 0 0 0 calc(.4rem + 1px) #f6ead18c}
 .club-stat strong{display:block;color:var(--gold);font:italic 400 clamp(5rem,11vw,10rem)/.9 var(--serif);margin-bottom:.8rem}
-.skill-controls{max-width:27rem;margin-bottom:1.45rem}
+.skill-controls{max-width:30rem;margin-bottom:1rem;padding:1rem 1.2rem}
 .skill-controls label{font-weight:700;font-size:.85rem}
 .skill-controls div{display:flex;gap:.45rem;margin-top:.25rem}
 .skill-controls input{width:100%;min-width:0;border:1px solid var(--ink);border-radius:0;background:var(--light);padding:.5rem .6rem}
 .skill-status{font-size:.8rem;margin:.25rem 0 0}
 .skill-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem}
-.skill-group{border-top:1px solid var(--line);padding-top:.9rem}
+.skill-group{padding:1rem 1.2rem 1.2rem}
 .skill-group h3{font-size:1.9rem}
 .skill-group ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.38rem}
-.skill-group li{border:1px solid var(--line);padding:.15rem .55rem;font-size:.82rem;background:var(--light)}
+.skill-group li{border:1px solid var(--line);padding:.15rem .55rem;font-size:.82rem;background:var(--paper)}
 .footer{background:var(--ink);color:var(--paper);padding-block:1.5rem}
 .footer .wordmark span{color:var(--gold)}
 .footer-inner,.footer-inner div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem 1.3rem}
@@ -181,7 +189,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
   [data-reveal=left]{--from-x:-1.5rem;--from-y:0px}
   [data-reveal=right],[data-reveal=side]{--from-x:1.5rem;--from-y:0px}
   [data-reveal=stamp]{--from-y:0px;--from-scale:.89;--from-angle:-5deg}
-  @keyframes enter{from{opacity:.62;transform:translate(var(--from-x,0px),var(--from-y,1.35rem)) rotate(var(--from-angle,0deg)) scale(var(--from-scale,1))}to{opacity:1;transform:none}}
+  @keyframes enter{from{transform:translate(var(--from-x,0px),var(--from-y,1.35rem)) rotate(var(--from-angle,0deg)) scale(var(--from-scale,1))}to{transform:none}}
 }
 @media print{
   @page{margin:14mm}
@@ -208,6 +216,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
   .club-stat strong,.club-stat span{display:inline;font:inherit}
   .club-stat span{text-transform:lowercase;letter-spacing:0}
   .role-copy,.project-card,.skill-group{padding:.25rem 0;background:white;border:0;break-inside:avoid}
+  .hero-copy,.chapter-head,.role,.tutor-role,.timeline-card{width:auto;padding:0;background:none;border:0}
   .skill-list [hidden]{display:revert!important}
   .skill-group li,.skill-group li[hidden]{display:inline!important;padding:0;background:white;border:0;font-size:9pt}
   .skill-group li:not(:last-child)::after{content:' ·'}
