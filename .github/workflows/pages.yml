@@ -43,7 +43,7 @@ jobs:
       - name: Verify the public release
         run: |
           for attempt in {1..30}; do
-            if curl --fail --silent --show-error --max-time 12 "https://dospoint0.github.io/Portfolio/?release=$GITHUB_SHA&attempt=$attempt" -o "$RUNNER_TEMP/live-index.html" && cmp -s site/index.html "$RUNNER_TEMP/live-index.html"; then
+            if curl --fail --silent --show-error --max-time 12 "https://naiflohani.com/Portfolio/?release=$GITHUB_SHA&attempt=$attempt" -o "$RUNNER_TEMP/live-index.html" && cmp -s site/index.html "$RUNNER_TEMP/live-index.html"; then
               exit 0
             fi
             sleep 6

@@ -33,7 +33,7 @@ async function check(page, url) {
   assert.equal(
     await mast.getByRole("link", { name: "Naif Lohani" }).getAttribute("href"),
     url.startsWith('file:')
-      ? 'https://dospoint0.github.io/Portfolio/#experience'
+      ? 'https://naiflohani.com/Portfolio/#experience'
       : 'index.html#experience',
   );
   const organization = mast.getByRole("link", { name: "SolarSPELL website" });

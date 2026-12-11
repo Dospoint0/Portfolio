@@ -1,6 +1,6 @@
 # Naif Lohani · Software Engineering Portfolio
 
-[Open the live portfolio](https://dospoint0.github.io/Portfolio/)
+[Open the live portfolio](https://naiflohani.com/Portfolio/)
 
 The homepage presents Naif Lohani’s full software engineering résumé: the SolarSPELL internship, four engineering projects, education and honors, club leadership, and technical and spoken-language skills. It includes a searchable skills index, a browser-only scheduling illustration, chapter navigation, and a print layout for printing or saving as PDF. The core résumé is HTML and remains readable without JavaScript. The five-color background ribbon follows horizontal and vertical runs with rounded right-angle bends on desktop, and a straight path on portrait screens. With reduced motion enabled or JavaScript off, only its opening segment is shown.
 
