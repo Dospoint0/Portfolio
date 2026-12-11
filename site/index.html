@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#f6ead1">
   <meta name="description" content="Naif Lohani, software engineer in Riyadh, Saudi Arabia, working on backend services, systems and AI. Résumé, SolarSPELL case study, and projects including a local multimodal RAG assistant and a real-time scheduler.">
   <title>Naif Lohani — Software Engineer · Backend, Systems &amp; AI</title>
-  <link rel="canonical" href="https://dospoint0.github.io/Portfolio/">
+  <link rel="canonical" href="https://naiflohani.com/Portfolio/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <meta name="author" content="Naif Lohani">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Naif Lohani">
   <meta property="og:title" content="Naif Lohani — Software Engineer · Backend, Systems &amp; AI">
   <meta property="og:description" content="Software engineer in Riyadh, Saudi Arabia. Backend services, Linux infrastructure, and local AI tools. Résumé, SolarSPELL case study, and selected projects.">
-  <meta property="og:url" content="https://dospoint0.github.io/Portfolio/">
-  <meta property="og:image" content="https://dospoint0.github.io/Portfolio/og-image.png">
+  <meta property="og:url" content="https://naiflohani.com/Portfolio/">
+  <meta property="og:image" content="https://naiflohani.com/Portfolio/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Naif Lohani — Software Engineer · Backend, Systems &amp; AI, beside a retro poster of vintage computers.">
@@ -24,20 +24,20 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Naif Lohani — Software Engineer · Backend, Systems &amp; AI">
   <meta name="twitter:description" content="Software engineer in Riyadh, Saudi Arabia. Backend services, Linux infrastructure, and local AI tools.">
-  <meta name="twitter:image" content="https://dospoint0.github.io/Portfolio/og-image.png">
+  <meta name="twitter:image" content="https://naiflohani.com/Portfolio/og-image.png">
   <meta name="twitter:image:alt" content="Naif Lohani — Software Engineer · Backend, Systems &amp; AI, beside a retro poster of vintage computers.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
-    "@id": "https://dospoint0.github.io/Portfolio/#person",
+    "@id": "https://naiflohani.com/Portfolio/#person",
     "name": "Naif Lohani",
     "givenName": "Naif",
     "familyName": "Lohani",
     "jobTitle": "Software Engineer",
     "description": "Software engineer working on backend services, systems and AI.",
-    "url": "https://dospoint0.github.io/Portfolio/",
-    "image": "https://dospoint0.github.io/Portfolio/og-image.png",
+    "url": "https://naiflohani.com/Portfolio/",
+    "image": "https://naiflohani.com/Portfolio/og-image.png",
     "sameAs": ["https://github.com/Dospoint0", "https://naiflohani.com/"],
     "address": {"@type": "PostalAddress", "addressLocality": "Riyadh", "addressCountry": "SA"},
     "worksFor": {"@type": "Organization", "name": "SolarSPELL Initiative at ASU", "url": "https://solarspell.org/"},
@@ -86,7 +86,7 @@
         <p class="intro">I build backend services and local AI tools, run Linux infrastructure, and make software work on low-resource devices.</p>
         <p class="locale"><span aria-hidden="true">⌖</span> Riyadh, Saudi Arabia</p>
         <div class="actions"><a class="solid" href="#experience">Explore my work <span aria-hidden="true">↓</span></a><a class="outline resume-link" href="Naif-Lohani-Resume.pdf" download>Download resume (PDF) <span aria-hidden="true">↓</span></a><a class="text-link" href="https://github.com/Dospoint0">GitHub <span aria-hidden="true">↗</span></a></div>
-        <p class="print-links" hidden><a href="https://naiflohani.com/">naiflohani.com</a> · <a href="https://github.com/Dospoint0">github.com/Dospoint0</a> · <a href="https://dospoint0.github.io/Portfolio/">dospoint0.github.io/Portfolio</a></p>
+        <p class="print-links" hidden><a href="https://naiflohani.com/">naiflohani.com</a> · <a href="https://github.com/Dospoint0">github.com/Dospoint0</a> · <a href="https://naiflohani.com/Portfolio/">naiflohani.com/Portfolio</a></p>
       </div>
       <figure class="hero-art" aria-hidden="true">
         <img src="vintage-computers.webp" width="1120" height="996" alt="">
@@ -172,15 +172,15 @@
             </div>
           </figure>
         </article>
-        <article id="scheduler" class="project-card" data-reveal="left"><p class="kicker">02 / REAL-TIME SYSTEMS</p><h3>Real-Time Scheduler</h3>
-          <p>A live availability board for small recurring groups. Create an event, share the link, and everyone marks when they’re free on a weekly grid shown in their own time zone. No accounts needed.</p>
+        <article id="scheduler" class="project-card" data-reveal="left"><p class="kicker">02 / REAL-TIME SYSTEMS</p><h3>Real-Time Group Scheduler</h3>
+          <p>A live availability board for up to 12 people. Votes are shown in each viewer’s time zone and combine into a consensus heat map, alongside live text and voice chat, member accounts, and opt-in email summaries.</p>
           <ul class="impact">
-            <li>Up to 12 people per session sync live through SpacetimeDB subscriptions. The TypeScript server module enforces the seat limit and refuses writes from anyone without a seat.</li>
-            <li>Time-zone conversion: each vote is stored with the voter’s UTC offset and placed on every viewer’s local week.</li>
-            <li>A consensus heat map colors each block by the share of respondents who are free; hovering shows who is, or isn’t, available.</li>
+            <li>The SpacetimeDB backend enforces seat limits and rate limits, and sessions delete themselves.</li>
+            <li>A Cloudflare Worker issues short-lived LiveKit voice credentials, meters each call’s time budget with Durable Objects, and sends meeting reports via Resend.</li>
+            <li>Covered by unit tests, live-database checks, and Playwright browser tests.</li>
           </ul>
-          <p class="stack">React 19 · TypeScript · SpacetimeDB · Vite · Tailwind</p>
-          <p class="project-links"><a href="https://dospoint0.github.io/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
+          <p class="stack">React 19 · TypeScript · SpacetimeDB · Cloudflare Workers · LiveKit · Playwright</p>
+          <p class="project-links"><a href="https://naiflohani.com/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
         </article>
         <article id="miqat" class="project-card" data-reveal="right"><p class="kicker">03 / OFFLINE WEB APP</p><h3>Miqat</h3>
           <p>A live prayer-times wallpaper with a studio site for designing, previewing, and downloading it. Times are calculated on the device and nothing is sent to a server. It runs in Wallpaper Engine, Lively Wallpaper, a browser, or on Hyprland and Sway through a Python launcher.</p>
@@ -190,7 +190,7 @@
             <li>Installable, offline-first studio: a content-hashed service worker, with the download ZIP built in the browser.</li>
           </ul>
           <p class="stack">TypeScript · JavaScript · esbuild · Canvas · Service Worker · Python</p>
-          <p class="project-links"><a href="https://dospoint0.github.io/wallprayer/">Open the live studio <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/wallprayer">Source <span aria-hidden="true">↗</span></a></p>
+          <p class="project-links"><a href="https://naiflohani.com/wallprayer/">Open the live studio <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/wallprayer">Source <span aria-hidden="true">↗</span></a></p>
         </article>
         <article id="spinal-board" class="project-card" data-reveal="left"><p class="kicker">04 / DESKTOP APP</p><h3>Spinal Board</h3>
           <p>A creator tool for animated, interactive desktop wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, a click reaction, and audio, then export a self-contained offline wallpaper for Lively Wallpaper, Octos, or Wallpaper Engine.</p>

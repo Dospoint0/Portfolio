@@ -179,8 +179,8 @@ async function checkPortfolio(page, url) {
   assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 1 of 7 · Scan/i);
 
   // Project links.
-  assert.equal(await page.locator('#scheduler').getByRole('link', { name: /live app/ }).getAttribute('href'), 'https://dospoint0.github.io/scheduler/');
-  assert.equal(await page.locator('#miqat').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://dospoint0.github.io/wallprayer/');
+  assert.equal(await page.locator('#scheduler').getByRole('link', { name: /live app/ }).getAttribute('href'), 'https://naiflohani.com/scheduler/');
+  assert.equal(await page.locator('#miqat').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://naiflohani.com/wallprayer/');
   assert.equal(await page.locator('.project-card').count(), 5);
 
   await page.getByRole('link', { name: 'Skills', exact: true }).click();
