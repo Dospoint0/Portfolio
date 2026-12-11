@@ -125,62 +125,186 @@
   const root = document.documentElement;
   const portrait = matchMedia('(orientation: portrait), (max-width: 43rem)');
   const trail = document.querySelector('.retro-trail');
-  const centerline = trail.querySelector('mask path');
-  const lanes = [...trail.querySelectorAll('g path')];
+  const canvas = trail.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
   let route;
 
-  function buildRoute(width, height, start, straight) {
-    const middle = width / 2;
-    const spacing = straight ? Math.max(19.2, Math.min(32, width * .056)) : Math.max(32, Math.min(52, width * .034));
-    const radius = spacing * 3.25;
-    const points = [[middle, 0]];
-    const firstY = start + radius + 46;
-    const lastY = height - radius * 2;
-    let x = middle;
-    if (!straight && lastY > firstY) {
-      // Give each horizontal run its own level so neither the centerline nor
-      // the thick outside edges can cross a previous run.
-      const minPitch = 2 * radius + 5 * spacing;
-      const count = 1 + Math.floor((lastY - firstY) / minPitch);
-      // Wider side-to-side runs leave room for both corner radii.
-      const columns = [-.33, .30, -.22, .36, -.28, .20, -.36, .25];
-      const span = Math.min(width, 1420);
-      for (let i = 0; i < count; i++) {
-        const y = firstY + (lastY - firstY) * i / Math.max(1, count - 1);
-        const nextX = middle + columns[i % columns.length] * span;
-        points.push([x, y], [nextX, y]);
-        x = nextX;
-      }
-    }
-    points.push([x, height]);
+  // Small seeded generator so a given screen size always gets the same route.
+  function random(seed) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
 
-    const direction = ([x, y], [a, b]) => [Math.sign(a - x), Math.sign(b - y)];
-    const corners = points.slice(1, -1).map((point, i) => {
-      const from = direction(points[i], point);
-      const to = direction(point, points[i + 2]);
-      const turn = from[0] * to[1] - from[1] * to[0];
-      return { point, from, to, turn };
+  // The ribbon is a chain of horizontal and vertical runs joined by quarter
+  // circles. Runs sit on a grid of rows and columns spaced far enough apart
+  // that corners never touch another run, so every self-crossing is a clean
+  // right angle between two straight runs.
+  function buildRoute(width, height, start, narrow) {
+    const spacing = narrow ? Math.max(8, Math.min(13, width * .024)) : Math.max(12, Math.min(19, width * .0125));
+    const band = spacing * 5;
+    const halo = spacing * .7;
+    const radius = spacing * 3.25;
+    // Adjacent runs keep a visible gap, and a crossing always sits on straight
+    // ribbon, clear of the nearest corner.
+    const pitch = spacing * 7.4;
+    const margin = band / 2 + spacing;
+    const middle = width / 2;
+    const columns = [middle];
+    for (let x = middle - pitch; x >= margin; x -= pitch) columns.unshift(x);
+    for (let x = middle + pitch; x <= width - margin; x += pitch) columns.push(x);
+    const rows = [];
+    for (let y = start + radius + spacing; y <= height - margin; y += pitch) rows.push(y);
+    for (let y = start + radius + spacing - pitch; y >= margin; y -= pitch) rows.unshift(y);
+
+    // Depth-first search for a long route in which runs on the same row or
+    // column never overlap. The seed keeps the route stable for a screen size.
+    const next = random(Math.round(width) * 7919 + Math.round(height));
+    const pad = radius + band / 2 + halo;
+    const runs = { h: [], v: [] };
+    const clashes = (list, level, a, b) => list.some((run) =>
+      run.level === level && Math.min(a, b) - pad < Math.max(run.a, run.b) && Math.max(a, b) + pad > Math.min(run.a, run.b));
+    const goal = 2.6 * (width + height);
+    let row = rows.findIndex((y) => y > start + radius);
+    let column = columns.indexOf(middle);
+    const points = [[middle, 0], [middle, rows[row]]];
+    runs.v.push({ level: middle, a: -band, b: rows[row] });
+    let length = rows[row];
+    let best = points.slice();
+    let bestLength = length;
+    let budget = 3000;
+    function extend(horizontal) {
+      if (length >= goal) return true;
+      if (--budget < 0) return false;
+      const levels = horizontal ? columns : rows;
+      const here = horizontal ? column : row;
+      const list = horizontal ? runs.h : runs.v;
+      const [x, y] = points.at(-1);
+      const fixed = horizontal ? y : x;
+      const open = levels.map((_, i) => i).filter((i) => i !== here && !clashes(list, fixed, levels[here], levels[i]));
+      // Shuffle, then try runs of two or more levels first.
+      for (let i = open.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [open[i], open[j]] = [open[j], open[i]];
+      }
+      open.sort((i, j) => (Math.abs(j - here) >= 2) - (Math.abs(i - here) >= 2));
+      for (const pick of open) {
+        const run = { level: fixed, a: levels[here], b: levels[pick] };
+        const step = Math.abs(levels[pick] - levels[here]);
+        list.push(run);
+        points.push(horizontal ? [levels[pick], y] : [x, levels[pick]]);
+        length += step;
+        if (horizontal) column = pick; else row = pick;
+        if (length > bestLength) {
+          best = points.slice();
+          bestLength = length;
+        }
+        if (extend(!horizontal)) return true;
+        list.pop();
+        points.pop();
+        length -= step;
+        if (horizontal) column = here; else row = here;
+      }
+      return false;
+    }
+    if (!extend(true)) points.splice(0, points.length, ...best);
+
+    // Convert corner points into drawable pieces measured along the centerline.
+    const unit = ([x, y], [a, b]) => [Math.sign(a - x), Math.sign(b - y)];
+    const pieces = [];
+    let s = 0;
+    let from = points[0];
+    for (let i = 1; i < points.length; i++) {
+      const dir = unit(points[i - 1], points[i]);
+      const last = i === points.length - 1;
+      const corner = points[i];
+      const end = last ? corner : [corner[0] - dir[0] * radius, corner[1] - dir[1] * radius];
+      const len = Math.hypot(end[0] - from[0], end[1] - from[1]);
+      pieces.push({ kind: 'line', from, dir, len, s0: s, s1: s + len });
+      s += len;
+      if (last) break;
+      const to = unit(corner, points[i + 1]);
+      const turn = dir[0] * to[1] - dir[1] * to[0];
+      const center = [corner[0] - dir[0] * radius + to[0] * radius, corner[1] - dir[1] * radius + to[1] * radius];
+      const a0 = Math.atan2(end[1] - center[1], end[0] - center[0]);
+      const arc = radius * Math.PI / 2;
+      pieces.push({ kind: 'arc', center, a0, sweep: turn * Math.PI / 2, turn, len: arc, s0: s, s1: s + arc });
+      s += arc;
+      from = [corner[0] + to[0] * radius, corner[1] + to[1] * radius];
+    }
+
+    // Each crossing alternates: the newer strand goes over, then under, then over.
+    const crossings = [];
+    const lines = pieces.filter((p) => p.kind === 'line');
+    for (const a of lines) for (const b of lines) {
+      if (!a.dir[0] || !b.dir[1]) continue;
+      const x = b.from[0];
+      const y = a.from[1];
+      const ta = (x - a.from[0]) * a.dir[0];
+      const tb = (y - b.from[1]) * b.dir[1];
+      if (ta <= 0 || ta >= a.len || tb <= 0 || tb >= b.len) continue;
+      const [first, second] = a.s0 + ta < b.s0 + tb ? [[a, a.s0 + ta], [b, b.s0 + tb]] : [[b, b.s0 + tb], [a, a.s0 + ta]];
+      crossings.push({ x, y, early: first[1], late: second[1], overHorizontal: null });
+    }
+    crossings.sort((p, q) => p.late - q.late).forEach((c, i) => {
+      c.newerOver = i % 2 === 0;
+      const lateIsHorizontal = lines.find((p) => p.s0 <= c.late && c.late <= p.s1).dir[0] !== 0;
+      c.overHorizontal = c.newerOver ? lateIsHorizontal : !lateIsHorizontal;
     });
-    const offsetPoint = ([x, y], [dx, dy], shift, offset) => [x + dx * shift - dy * offset, y + dy * shift + dx * offset];
-    function path(offset) {
-      const bends = corners.map(({ point, from, to, turn }) => {
-        const start = offsetPoint(point, from, -radius, offset);
-        const end = offsetPoint(point, to, radius, offset);
-        const r = radius - turn * offset;
-        const run = from[0] ? `H${start[0]}` : `V${start[1]}`;
-        return `${run} A${r},${r} 0 0 ${turn > 0 ? 1 : 0} ${end}`;
-      });
-      return `M${middle - offset},0 ${bends.join(' ')} V${height}`;
+
+    const style = getComputedStyle(trail);
+    const colors = ['--wine', '--teal', '--amber', '--orange', '--scarlet'].map((name) => style.getPropertyValue(name).trim());
+    return { width, height, start, narrow, spacing, band, halo, pieces, crossings, colors, length: s };
+  }
+
+  // Trace the stretch [a, b] of the ribbon, shifted sideways by offset.
+  function trace(a, b, offset) {
+    ctx.beginPath();
+    let open = false;
+    for (const p of route.pieces) {
+      if (p.s1 <= a || p.s0 >= b) continue;
+      const f0 = Math.max(0, (a - p.s0) / p.len);
+      const f1 = Math.min(1, (b - p.s0) / p.len);
+      if (p.kind === 'line') {
+        const [x, y] = p.from;
+        const [dx, dy] = p.dir;
+        const at = (f) => [x + dx * p.len * f - dy * offset, y + dy * p.len * f + dx * offset];
+        if (!open) ctx.moveTo(...at(f0));
+        ctx.lineTo(...at(f1));
+      } else {
+        const r = route.spacing * 3.25 - p.turn * offset;
+        ctx.arc(p.center[0], p.center[1], r, p.a0 + p.sweep * f0, p.a0 + p.sweep * f1, p.sweep < 0);
+      }
+      open = true;
     }
-    centerline.setAttribute('d', path(0));
-    centerline.setAttribute('stroke-width', spacing * 5 + 2);
-    for (const [i, lane] of lanes.entries()) {
-      lane.setAttribute('d', path((2 - i) * spacing));
-      lane.setAttribute('stroke-width', spacing * .92);
+  }
+
+  function lanes(a, b) {
+    const { spacing, colors } = route;
+    ctx.lineWidth = spacing * .92;
+    for (const [i, color] of colors.entries()) {
+      ctx.strokeStyle = color;
+      trace(a, b, (2 - i) * spacing);
+      ctx.stroke();
     }
-    const length = centerline.getTotalLength();
-    centerline.setAttribute('stroke-dasharray', `${length} ${length}`);
-    return { width, height, start, straight, length };
+  }
+
+  // Put the stretch around a crossing on top: clear a band a little wider
+  // than the ribbon, so the strand underneath shows a clear gap on both
+  // sides, then repaint the lanes slightly past the cleared band so the patch
+  // blends into its own strand without a seam.
+  function cross(at, end) {
+    const reach = route.band / 2 + route.halo;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = route.band + 2 * route.halo;
+    ctx.strokeStyle = '#000';
+    trace(at - reach, Math.min(at + reach, end), 0);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    lanes(at - reach - 2, Math.min(at + reach + 2, end));
   }
 
   function drawTrail(progress) {
@@ -188,16 +312,41 @@
       trail.removeAttribute('data-drawn');
       return;
     }
-    const width = root.clientWidth;
-    const height = document.body.offsetHeight;
-    const start = innerHeight / 3;
-    const straight = portrait.matches;
-    if (!route || route.width !== width || route.height !== height || route.start !== start || route.straight !== straight) {
-      route = buildRoute(width, height, start, straight);
+    const width = trail.clientWidth;
+    const height = trail.clientHeight;
+    const narrow = portrait.matches;
+    // Mobile browsers resize the viewport as their toolbars slide; only a real
+    // change of screen rebuilds the route.
+    if (!route || route.width !== width || route.narrow !== narrow || Math.abs(route.height - height) > height * .15) {
+      route = buildRoute(width, height, height / 3, narrow);
     }
-    // Reveal by distance along the route so horizontal runs draw continuously.
-    const visible = start + (route.length - start) * progress;
-    centerline.setAttribute('stroke-dashoffset', Math.max(0, route.length - visible));
+    const ratio = devicePixelRatio || 1;
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = 'butt';
+    // The ribbon stays where it was laid; scrolling only lengthens it.
+    const visible = route.start + (route.length - route.start) * progress;
+    lanes(0, visible);
+    // Once the newer strand reaches a crossing, settle which strand is on top.
+    const reach = route.band / 2 + route.halo + 1;
+    let crossed = 0;
+    for (const c of route.crossings) {
+      if (visible <= c.late - reach) continue;
+      crossed++;
+      if (c.newerOver) cross(c.late, visible);
+      else cross(c.early, Infinity);
+    }
+    const tip = route.pieces.find((p) => p.s0 <= visible && visible <= p.s1) || route.pieces.at(-1);
+    const f = Math.min(1, (visible - tip.s0) / tip.len);
+    const head = tip.kind === 'line'
+      ? [tip.from[0] + tip.dir[0] * tip.len * f, tip.from[1] + tip.dir[1] * tip.len * f]
+      : [tip.center[0] + route.spacing * 3.25 * Math.cos(tip.a0 + tip.sweep * f), tip.center[1] + route.spacing * 3.25 * Math.sin(tip.a0 + tip.sweep * f)];
+    // Exposed for the browser checks.
+    trail.ribbon = { spacing: route.spacing, band: route.band, halo: route.halo, length: route.length, visible, head, crossed, crossings: route.crossings };
     trail.setAttribute('data-drawn', '');
   }
 
