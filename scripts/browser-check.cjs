@@ -197,7 +197,7 @@ async function checkPortfolio(page, url) {
   await search.fill('unknown-skill');
   assert.match(await page.locator('.skill-status').innerText(), /No matching skills/);
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await page.locator('#skill-list li:visible').count(), 41);
+  assert.equal(await page.locator('#skill-list li:visible').count(), 54);
   assert.ok(await page.locator('.club-stat').isVisible());
   assert.ok(await tutor.isVisible());
   await page.emulateMedia({ media: 'screen' });
@@ -309,7 +309,7 @@ async function checkTrail(page, url) {
     );
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(home);
-    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 41);
+    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 54);
     assert.ok(await staticPage.getByRole('link', { name: 'Open case study' }).isVisible());
     assert.ok(await staticPage.locator('#pipe-sync').isVisible() && await staticPage.locator('#pipe-ask').isVisible());
     assert.equal(await staticPage.locator('.pipeline-steps li p:visible').count(), 14);
