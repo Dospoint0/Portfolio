@@ -123,13 +123,65 @@ async function checkPortfolio(page, url) {
   assert.equal(await tutor.getByRole('link', { name: 'Academic Support Network at ASU' }).getAttribute('href'), 'https://tutoring.asu.edu/');
   assert.equal(await page.getByRole('link', { name: 'SolarSPELL Initiative at ASU', exact: true }).getAttribute('href'), 'https://solarspell.org/');
 
-  await page.getByText('Try the scheduling demo').click();
-  const demo = page.locator('.demo');
-  assert.match(await demo.getByRole('status').innerText(), /11 AM/);
-  await demo.getByRole('group', { name: '11 AM' }).getByRole('checkbox', { name: 'Alex' }).uncheck();
-  assert.match(await demo.getByRole('status').innerText(), /No shared availability/);
-  await demo.getByRole('button', { name: 'Reset availability' }).click();
-  assert.match(await demo.getByRole('status').innerText(), /11 AM/);
+  // Content that was removed must stay gone.
+  const body = await page.locator('body').innerText();
+  for (const gone of [/Expected/i, /Bookstore/, /Docker/, /Google Cloud/, /ROCm/, /multi-GPU/i, /Available to start/i]) {
+    assert.doesNotMatch(body, gone);
+  }
+  assert.equal(await page.locator('a[href^="tel:"]').count(), 0);
+  assert.match(body, /Riyadh, Saudi Arabia/i);
+  assert.equal(await page.getByRole('link', { name: 'Download resume (PDF)' }).getAttribute('href'), 'Naif-Lohani-Resume.pdf');
+
+  // Metadata for link previews and search engines.
+  const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, 'Naif Lohani');
+  assert.equal(person.address.addressLocality, 'Riyadh');
+  assert.equal(person.address.streetAddress, undefined);
+  assert.equal(person.telephone, undefined);
+  for (const property of ['og:title', 'og:description', 'og:image', 'og:url', 'og:type']) {
+    assert.ok(await page.locator(`meta[property="${property}"]`).getAttribute('content'), property);
+  }
+  const ogImage = await page.evaluate(async () => {
+    const img = new Image();
+    img.src = 'og-image.png';
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  });
+  assert.deepEqual(ogImage, [1200, 630]);
+
+  // Archivist pipeline diagram.
+  const archivist = page.locator('#archivist');
+  assert.match(await archivist.innerText(), /In development/i);
+  const pipeline = archivist.locator('.pipeline');
+  const syncTab = pipeline.getByRole('tab', { name: /Sync/ });
+  const askTab = pipeline.getByRole('tab', { name: /Ask/ });
+  assert.equal(await syncTab.getAttribute('aria-selected'), 'true');
+  assert.ok(await pipeline.locator('#pipe-sync').isVisible());
+  assert.ok(!(await pipeline.locator('#pipe-ask').isVisible()));
+  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 1 of 7 · Scan/i);
+  await askTab.click();
+  assert.equal(await askTab.getAttribute('aria-selected'), 'true');
+  assert.ok(await pipeline.locator('#pipe-ask').isVisible());
+  assert.ok(!(await pipeline.locator('#pipe-sync').isVisible()));
+  await pipeline.getByRole('button', { name: /Verify/ }).click();
+  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 6 of 7 · Verify/i);
+  assert.match(await pipeline.locator('.pipeline-text').innerText(), /word for word/);
+  assert.equal(await pipeline.locator('.stage[data-done]:visible').count(), 5);
+  const next = pipeline.getByRole('button', { name: 'Next →' });
+  await next.click();
+  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 7 of 7 · Answer/i);
+  assert.ok(await next.isDisabled());
+  assert.ok(await pipeline.getByRole('button', { name: '← Previous' }).evaluate((el) => el === document.activeElement));
+  await askTab.focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await syncTab.getAttribute('aria-selected'), 'true');
+  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 1 of 7 · Scan/i);
+
+  // Project links.
+  assert.equal(await page.locator('#scheduler').getByRole('link', { name: /live app/ }).getAttribute('href'), 'https://dospoint0.github.io/scheduler/');
+  assert.equal(await page.locator('#miqat').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://dospoint0.github.io/wallprayer/');
+  assert.equal(await page.locator('.project-card').count(), 5);
 
   await page.getByRole('link', { name: 'Skills', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Find a skill' });
@@ -139,7 +191,7 @@ async function checkPortfolio(page, url) {
   await search.fill('unknown-skill');
   assert.match(await page.locator('.skill-status').innerText(), /No matching skills/);
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await page.locator('#skill-list li:visible').count(), 48);
+  assert.equal(await page.locator('#skill-list li:visible').count(), 56);
   assert.ok(await page.locator('.club-stat').isVisible());
   assert.ok(await tutor.isVisible());
   await page.emulateMedia({ media: 'screen' });
@@ -224,8 +276,11 @@ async function checkTrail(page, url) {
     );
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(home);
-    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 48);
+    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 56);
     assert.ok(await staticPage.getByRole('link', { name: 'Open case study' }).isVisible());
+    assert.ok(await staticPage.locator('#pipe-sync').isVisible() && await staticPage.locator('#pipe-ask').isVisible());
+    assert.equal(await staticPage.locator('.pipeline-steps li p:visible').count(), 14);
+    assert.ok(!(await staticPage.locator('.pipeline-tabs').isVisible()));
     assert.ok(await staticPage.locator('.retro-stem').isVisible());
     const animatedPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     animatedPage.on('pageerror', (error) => errors.push(error.message));

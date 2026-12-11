@@ -37,42 +37,85 @@
   });
   filterSkills();
 
-  const demo = document.querySelector('.demo');
-  const slots = ['9 AM', '11 AM', '2 PM'].map((time, index) => {
-    const field = document.createElement('fieldset');
-    field.className = 'slot';
-    const legend = document.createElement('legend');
-    legend.textContent = time;
-    field.append(legend);
-    const checks = ['Alex', 'Sam'].map((name, person) => {
-      const label = document.createElement('label');
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.defaultChecked = index === 1 || index === person * 2;
-      label.append(check, document.createTextNode(name));
-      field.append(label);
-      return check;
+  // Archivist pipelines: without JavaScript both stage lists read as plain
+  // ordered lists. Here they become tabs of selectable stages sharing one
+  // detail panel, with earlier stages shaded to show how far the work has got.
+  const pipeline = document.querySelector('.pipeline');
+  const tabs = [...pipeline.querySelectorAll('[role=tab]')];
+  const detail = pipeline.querySelector('.pipeline-detail');
+  const count = detail.querySelector('.pipeline-count');
+  const text = detail.querySelector('.pipeline-text');
+  const [prev, next] = detail.querySelectorAll('[data-step]');
+  const flows = tabs.map((tab) => {
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    const name = tab.firstChild.textContent.trim();
+    const stages = [...panel.querySelectorAll('li')].map((item, index) => {
+      const title = item.querySelector('h5').textContent;
+      const original = item.querySelector('.where');
+      const where = original.textContent;
+      original.remove();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'stage';
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = String(index + 1).padStart(2, '0');
+      const label = document.createElement('span');
+      label.className = 'name';
+      label.textContent = title;
+      button.append(num, label);
+      const tag = document.createElement('span');
+      tag.className = 'where';
+      tag.textContent = where;
+      button.append(tag);
+      item.querySelector('h5').replaceWith(button);
+      return { button, title, body: item.querySelector('p').textContent };
     });
-    demo.querySelector('.slots').append(field);
-    return { field, time, checks };
+    return { tab, panel, name, stages, current: 0 };
   });
-  function updateDemo() {
-    const matches = [];
-    for (const { field, time, checks } of slots) {
-      const match = checks.every((check) => check.checked);
-      field.toggleAttribute('data-match', match);
-      if (match) matches.push(time);
+  let active = flows[0];
+
+  function show(flow, index) {
+    active = flow;
+    flow.current = Math.max(0, Math.min(flow.stages.length - 1, index));
+    for (const other of flows) {
+      const selected = other === flow;
+      other.tab.setAttribute('aria-selected', selected);
+      other.tab.tabIndex = selected ? 0 : -1;
+      other.panel.hidden = !selected;
     }
-    demo.querySelector('.demo-status').textContent = matches.length
-      ? `Both available: ${matches.join(', ')}.` : 'No shared availability.';
+    flow.stages.forEach(({ button }, i) => {
+      button.toggleAttribute('data-done', i < flow.current);
+      if (i === flow.current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    const stage = flow.stages[flow.current];
+    count.textContent = `${flow.name} · stage ${flow.current + 1} of ${flow.stages.length} · ${stage.title}`;
+    text.textContent = stage.body;
+    prev.disabled = flow.current === 0;
+    next.disabled = flow.current === flow.stages.length - 1;
   }
-  demo.addEventListener('change', updateDemo);
-  demo.querySelector('[data-reset]').addEventListener('click', () => {
-    for (const { checks } of slots) for (const check of checks) check.checked = check.defaultChecked;
-    updateDemo();
+
+  for (const flow of flows) {
+    flow.tab.addEventListener('click', () => show(flow, flow.current));
+    flow.stages.forEach(({ button }, i) => button.addEventListener('click', () => show(flow, i)));
+  }
+  pipeline.querySelector('[role=tablist]').addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const flow = flows[(flows.indexOf(active) + step + flows.length) % flows.length];
+    show(flow, flow.current);
+    flow.tab.focus();
   });
-  updateDemo();
-  demo.hidden = false;
+  // Keep keyboard focus on the detail controls when one end disables a button.
+  prev.addEventListener('click', () => { show(active, active.current - 1); if (prev.disabled) next.focus(); });
+  next.addEventListener('click', () => { show(active, active.current + 1); if (next.disabled) prev.focus(); });
+  pipeline.setAttribute('data-live', '');
+  for (const hidden of pipeline.querySelectorAll('.pipeline-tabs, .pipeline-hint, .pipeline-detail')) hidden.hidden = false;
+  show(active, 0);
 
   const mast = document.querySelector('.masthead');
   const chapters = [...mast.querySelectorAll('nav a')].map((link) => ({
