@@ -191,13 +191,54 @@ async function checkPortfolio(page, url) {
 
   await page.getByRole('link', { name: 'Skills', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Find a skill' });
+  const skillList = page.locator('#skill-list');
+  assert.equal(await skillList.locator('li').count(), 88);
+  assert.equal(await skillList.locator('li > a').count(), 88);
+  assert.deepEqual(await skillList.locator('a[href]').evaluateAll((links) => links.filter((link) =>
+    !link.getAttribute('href').startsWith('#') ||
+    !document.getElementById(link.hash.slice(1))?.matches('[data-skill-evidence][tabindex="-1"]'),
+  ).map((link) => link.textContent)), []);
+  // Skills without evidence yet are placeholders that look like the rest.
+  const placeholders = skillList.locator('a:not([href])');
+  assert.equal(await placeholders.count(), 21);
+  for (const name of ['C++', 'NumPy', 'Blender', 'Arabic — Basic']) {
+    assert.ok(await placeholders.getByText(name, { exact: true }).isVisible());
+  }
+  const looks = (el) => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.borderColor, s.textDecorationLine, s.textDecorationColor, s.fontWeight, s.cursor, s.padding].join('|'); };
+  assert.equal(await placeholders.first().evaluate(looks), await skillList.locator('a[href]').first().evaluate(looks));
+  const before = page.url();
+  await placeholders.getByText('Java', { exact: true }).click();
+  assert.equal(page.url(), before);
+  const checkEvidence = async (id) => {
+    const target = page.locator(`${id}:target`);
+    await target.waitFor();
+    assert.ok(await target.evaluate((el) => el === document.activeElement));
+    assert.ok(await target.evaluate((el) => el.getBoundingClientRect().top >= document.querySelector('.masthead').getBoundingClientRect().bottom));
+    assert.equal(await target.evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+    assert.equal(await target.evaluate((el) => getComputedStyle(el).animationName), 'none');
+  };
+  await search.fill('sqlite');
+  assert.equal(await skillList.locator('li:visible').count(), 1);
+  await skillList.getByRole('link', { name: 'SQLite', exact: true }).press('Enter');
+  await checkEvidence('#solarspell-internship');
+  await page.goBack();
+  await page.locator('#skills:target').waitFor();
+  assert.equal(await search.inputValue(), 'sqlite');
+  await search.fill('react');
+  await skillList.getByRole('link', { name: 'React', exact: true }).click();
+  await checkEvidence('#scheduler');
+  await page.goBack();
+  await search.fill('technical writing');
+  await skillList.getByRole('link', { name: 'Technical Writing' }).click();
+  await checkEvidence('#writing-tutor');
+  await page.goBack();
   await search.fill('arabic');
-  assert.equal(await page.locator('#skill-list li:visible').count(), 1);
+  assert.equal(await skillList.locator('li:visible').count(), 1);
   assert.ok(await page.getByText('Arabic — Basic').isVisible());
   await search.fill('unknown-skill');
   assert.match(await page.locator('.skill-status').innerText(), /No matching skills/);
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await page.locator('#skill-list li:visible').count(), 54);
+  assert.equal(await skillList.locator('li:visible').count(), 88);
   assert.ok(await page.locator('.club-stat').isVisible());
   assert.ok(await tutor.isVisible());
   await page.emulateMedia({ media: 'screen' });
@@ -211,6 +252,23 @@ async function checkPortfolio(page, url) {
   await page.waitForURL('**/solarspell.html');
   await page.goto(`${url}#workbench`);
   await page.waitForURL('**/solarspell.html#workbench');
+}
+
+async function checkProjectEvidenceMotion(page, url) {
+  await page.goto(`${url}#skills`);
+  const rag = page.locator('#skill-list').getByRole('link', { name: 'RAG', exact: true });
+  const archivist = page.locator('#archivist:target');
+  const lifted = archivist.and(page.locator('.evidence-arrived'));
+  for (let visit = 0; visit < 2; visit++) {
+    // Click the same link twice to exercise navigation without hashchange too.
+    await rag.click();
+    await lifted.waitFor();
+    assert.equal(await lifted.evaluate((el) => getComputedStyle(el).animationName), 'evidence-lift');
+    assert.equal(await page.locator('.project-card.evidence-arrived').count(), 1);
+    await lifted.waitFor({ state: 'detached' });
+    assert.equal(await archivist.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
+    assert.equal(await archivist.evaluate((el) => getComputedStyle(el).outlineStyle), 'solid');
+  }
 }
 
 async function checkTrail(page, url) {
@@ -309,7 +367,9 @@ async function checkTrail(page, url) {
     );
     const staticPage = await browser.newPage({ javaScriptEnabled: false });
     await staticPage.goto(home);
-    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 54);
+    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 88);
+    await staticPage.locator('#skill-list').getByRole('link', { name: 'Leadership', exact: true }).click();
+    await staticPage.locator('#leadership:target').waitFor();
     assert.ok(await staticPage.getByRole('link', { name: 'Open case study' }).isVisible());
     assert.ok(await staticPage.locator('#pipe-sync').isVisible() && await staticPage.locator('#pipe-ask').isVisible());
     assert.equal(await staticPage.locator('.pipeline-steps li p:visible').count(), 14);
@@ -317,6 +377,7 @@ async function checkTrail(page, url) {
     assert.ok(await staticPage.locator('.retro-stem').isVisible());
     const animatedPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     animatedPage.on('pageerror', (error) => errors.push(error.message));
+    await checkProjectEvidenceMotion(animatedPage, home);
     await checkTrail(animatedPage, home);
     assert.deepEqual(errors, []);
     console.log('Desktop and mobile résumé, no-JS content, hosted case study, and offline case study passed in Chrome.');

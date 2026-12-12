@@ -382,6 +382,35 @@
   if ('ResizeObserver' in window) new ResizeObserver(queueScroll).observe(document.body);
   renderScroll();
 
+  let projectArrival, highlightedProject;
+  function highlightProject() {
+    projectArrival?.disconnect();
+    highlightedProject?.classList.remove('evidence-arrived');
+    const project = document.getElementById(location.hash.slice(1));
+    if (!project?.matches('.project-card[data-skill-evidence]') || motion.matches || !('IntersectionObserver' in window)) return;
+
+    // Watch the title rather than the whole card (Archivist can be taller
+    // than the viewport). Wait until it scrolls into view below the masthead.
+    projectArrival = new IntersectionObserver(([entry], observer) => {
+      if (observer !== projectArrival || !entry.isIntersecting) return;
+      observer.disconnect();
+      highlightedProject = project;
+      project.classList.add('evidence-arrived');
+    }, { rootMargin: `-${mast.offsetHeight}px 0px -${Math.round(innerHeight * .3)}px 0px` });
+    projectArrival.observe(document.getElementById(project.getAttribute('aria-labelledby')));
+  }
+  addEventListener('hashchange', highlightProject);
+  document.addEventListener('animationend', (event) => {
+    if (event.animationName === 'evidence-lift') event.target.classList.remove('evidence-arrived');
+  });
+  document.querySelector('#skill-list').addEventListener('click', (event) => {
+    // Replaying a link to the current fragment doesn't fire hashchange.
+    const link = event.target.closest('a[href]');
+    if (link && link.hash === location.hash && event.button === 0 &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) highlightProject();
+  });
+  highlightProject();
+
   if ('IntersectionObserver' in window) {
     const reveal = new IntersectionObserver((entries) => {
       for (const entry of entries) {

@@ -98,16 +98,16 @@
 
     <section id="experience" class="chapter experience" aria-labelledby="experience-title"><div class="frame">
       <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 01 / WORK EXPERIENCE</p><h2 id="experience-title">Engineering <em>&amp; writing.</em></h2></div>
-      <article class="role" data-reveal="side">
-        <div class="role-copy"><p class="kicker"><time datetime="2025-08">AUGUST 2025</time> – PRESENT · REMOTE / TEMPE, AZ</p><h3>Software Engineer &amp; Systems Administrator (Intern)</h3><p class="org"><a href="https://solarspell.org/">SolarSPELL Initiative, Arizona State University</a></p>
+      <article id="solarspell-internship" class="role" aria-labelledby="solarspell-internship-title" tabindex="-1" data-skill-evidence data-reveal="side">
+        <div class="role-copy"><p class="kicker"><time datetime="2025-08">AUGUST 2025</time> – PRESENT · REMOTE / TEMPE, AZ</p><h3 id="solarspell-internship-title">Software Engineer &amp; Systems Administrator (Intern)</h3><p class="org"><a href="https://solarspell.org/">SolarSPELL Initiative, Arizona State University</a></p>
           <p>SolarSPELL’s offline digital libraries run on solar-powered devices and reach an estimated 640,000 learners with tens of thousands of open-access resources.</p>
           <ul class="impact"><li>Own production integration for a 3–5 person team: merge all feature branches into main, resolve conflicts, and decide what ships.</li><li>Build Rust and SQLite backend services, including full-text search and a dynamic search filter for edge devices.</li><li>Designed a logging system resilient to schema changes; maintain CI/CD pipelines and the HTML/CSS/JS frontend.</li><li>Administer Raspberry Pi units over SSH tunnels, configured as Wi-Fi access points serving the library locally.</li></ul>
         </div>
         <aside class="feature"><p class="kicker">LIVE CASE STUDY</p><h3>The SolarSPELL workbench</h3><p>Change a sample SQLite catalog and compare the metadata-driven search form with the hard-coded version. The case study also includes engineering notes and an 11-commit log.</p><a href="solarspell.html" class="solid">Open case study <span aria-hidden="true">↗</span></a></aside>
       </article>
-      <article id="writing-tutor" class="role-copy tutor-role" data-reveal="side">
+      <article id="writing-tutor" class="role-copy tutor-role" aria-labelledby="writing-tutor-title" tabindex="-1" data-skill-evidence data-reveal="side">
         <p class="kicker"><time datetime="2025-01">January 2025</time> – <time datetime="2026-05">May 2026</time> · TEMPE, AZ</p>
-        <h3>Writing Tutor</h3><p class="org"><a href="https://tutoring.asu.edu/">Academic Support Network, Arizona State University</a></p>
+        <h3 id="writing-tutor-title">Writing Tutor</h3><p class="org"><a href="https://tutoring.asu.edu/">Academic Support Network, Arizona State University</a></p>
         <ul class="impact"><li>Tutored more than 200 students on PhD theses, graduate admissions essays, research papers, and creative writing.</li><li>Earned near-unanimously positive student reviews, with many students returning for further sessions.</li></ul>
       </article>
     </div></section>
@@ -115,11 +115,11 @@
     <section id="projects" class="chapter projects" aria-labelledby="projects-title"><div class="frame">
       <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 02 / PROJECT EXPERIENCE</p><h2 id="projects-title">Selected <em>builds.</em></h2><p>Five projects spanning local AI, real-time collaboration, desktop and browser tools, self-hosted infrastructure, and offline web apps.</p></div>
       <div class="project-grid">
-        <article id="archivist" class="project-card project-feature" data-reveal="rise">
+        <article id="archivist" class="project-card project-feature" aria-labelledby="archivist-title" tabindex="-1" data-skill-evidence data-reveal="rise">
           <div class="feature-copy">
             <div>
               <p class="kicker">01 / LOCAL AI <b class="badge">In development</b></p>
-              <h3>Archivist</h3><p class="org">Local Multimodal RAG Assistant</p>
+              <h3 id="archivist-title">Archivist</h3><p class="org">Local Multimodal RAG Assistant</p>
               <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> answers with one-sentence claims, each backed by a quote from a cited note. Original files are never edited.</p>
               <p class="stack">Python · Rust/PyO3 · llama.cpp · whisper.cpp · txtai · CUDA</p>
               <p class="project-links"><a href="https://github.com/Dospoint0/archivist">Source on GitHub <span aria-hidden="true">↗</span></a></p>
@@ -169,7 +169,7 @@
             </div>
           </figure>
         </article>
-        <article id="scheduler" class="project-card" data-reveal="left"><p class="kicker">02 / REAL-TIME SYSTEMS</p><h3>Real-Time Group Scheduler</h3>
+        <article id="scheduler" class="project-card" aria-labelledby="scheduler-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">02 / REAL-TIME SYSTEMS</p><h3 id="scheduler-title">Real-Time Group Scheduler</h3>
           <p>A live availability board for up to 12 people. Votes are shown in each viewer’s time zone and combine into a consensus heat map, alongside live text and voice chat, member accounts, and opt-in email summaries.</p>
           <ul class="impact">
             <li>The SpacetimeDB backend enforces seat limits and rate limits, and sessions delete themselves.</li>
@@ -179,7 +179,7 @@
           <p class="stack">React 19 · TypeScript · SpacetimeDB · Cloudflare Workers · LiveKit · Playwright</p>
           <p class="project-links"><a href="https://naiflohani.com/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="spinal-board" class="project-card" data-reveal="right"><p class="kicker">03 / DESKTOP &amp; BROWSER APP</p><h3>Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
+        <article id="spinal-board" class="project-card" aria-labelledby="spinal-board-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">03 / DESKTOP &amp; BROWSER APP</p><h3 id="spinal-board-title">Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
           <p>A desktop and browser app for composing animated characters, images, and video into interactive wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, a click reaction, and audio, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
           <ul class="impact">
             <li>Supports Spine 3.7 through 4.1 skeletons by loading the matching runtime for each one.</li>
@@ -189,7 +189,7 @@
           <p class="stack">Electron · JavaScript · Node.js</p>
           <p class="project-links"><a href="https://naiflohani.com/spinal-board/">Open the browser edition <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="game-server" class="project-card" data-reveal="left"><p class="kicker">04 / INFRASTRUCTURE</p><h3>Self-Hosted Game &amp; Collaboration Server</h3>
+        <article id="game-server" class="project-card" aria-labelledby="game-server-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">04 / INFRASTRUCTURE</p><h3 id="game-server-title">Self-Hosted Game &amp; Collaboration Server</h3>
           <p>An Ubuntu cloud server I run that hosts Foundry Virtual Tabletop and its modules, with Tailscale for private access.</p>
           <ul class="impact">
             <li>LiveKit for video calls, Syncthing to keep the server in sync with my local machine, and two-copy backups.</li>
@@ -198,7 +198,7 @@
           <p class="stack">Ubuntu · Tailscale · Syncthing · LiveKit · Node.js</p>
           <p class="project-links"><a href="https://github.com/Dospoint0/escapeR">escapeR source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="miqat" class="project-card" data-reveal="right"><p class="kicker">05 / OFFLINE WEB APP</p><h3>Miqat</h3>
+        <article id="miqat" class="project-card" aria-labelledby="miqat-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">05 / OFFLINE WEB APP</p><h3 id="miqat-title">Miqat</h3>
           <p>A live prayer-times wallpaper with a studio site for designing, previewing, and downloading it. Times are calculated on the device and nothing is sent to a server. It runs in Wallpaper Engine, Lively Wallpaper, a browser, or on Hyprland and Sway through a Python launcher.</p>
           <ul class="impact">
             <li>TypeScript engine around the PrayTime library, with 11 calculation methods, Hijri dates, and English or Arabic with right-to-left layout. Tests compare its output with published timetables.</li>
@@ -215,7 +215,7 @@
       <div class="chapter-head" data-reveal="left"><p class="kicker"><span></span> 03 / EDUCATION</p><h2 id="education-title">Study <em>&amp; honors.</em></h2></div>
       <div class="timeline-card"><div class="timeline">
         <article id="asu" data-reveal="side"><p class="kicker"><time datetime="2026-05">MAY 2026</time> · TEMPE, AZ</p><h3>Arizona State University</h3><p>Bachelor of Science in Computer Science</p></article>
-        <article id="ysu" data-reveal="side"><p class="kicker"><time datetime="2022">2022</time>–<time datetime="2023">2023</time> · YOUNGSTOWN, OH</p><h3>Youngstown State University</h3><p>Computer Science · GPA 4.0/4.0 · Transferred to Arizona State University</p>
+        <article id="ysu" aria-labelledby="ysu-title" tabindex="-1" data-skill-evidence data-reveal="side"><p class="kicker"><time datetime="2022">2022</time>–<time datetime="2023">2023</time> · YOUNGSTOWN, OH</p><h3 id="ysu-title">Youngstown State University</h3><p>Computer Science · GPA 4.0/4.0 · Transferred to Arizona State University</p>
           <ul class="honors">
             <li><strong>President’s Award ×4</strong> <span>Four consecutive semesters, Spring 2022 – Fall 2023</span></li>
             <li><strong>English Excellence Award</strong> <span>Fall 2023</span></li>
@@ -225,23 +225,124 @@
       </div></div>
     </div></section>
 
-    <section id="leadership" class="chapter leadership" aria-labelledby="leadership-title"><div class="frame leadership-grid">
+    <section id="leadership" class="chapter leadership" aria-labelledby="leadership-title" tabindex="-1" data-skill-evidence><div class="frame leadership-grid">
       <div class="chapter-head" data-reveal="left"><p class="kicker"><span></span> 04 / LEADERSHIP &amp; ACTIVITIES</p><h2 id="leadership-title">Founding <em>three clubs.</em></h2><p>I founded and lead three clubs: tabletop games, comics, and books. Across all three, I plan events, recruit members, and delegate tasks.</p></div>
       <div class="club-stat" data-reveal="stamp"><strong>20</strong> <span>MEMBERS ACROSS THREE CLUBS</span></div>
     </div></section>
 
     <section id="skills" class="chapter skills" aria-labelledby="skills-title"><div class="frame">
-      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 05 / SKILLS</p><h2 id="skills-title">Technical <em>toolkit.</em></h2><p>Search the tools, concepts, and languages on my résumé.</p></div>
-      <div class="skill-controls" hidden><label for="skill-search">Find a skill</label><div><input type="search" id="skill-search" placeholder="Try Rust, RAG, or Arabic" aria-controls="skill-list"><button type="button" class="outline" data-clear>Clear</button></div><p class="skill-status" role="status"></p></div>
+      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 05 / SKILLS</p><h2 id="skills-title">Technical <em>toolkit.</em></h2><p>Select a skill to jump to a project or experience that demonstrates it.</p></div>
+      <div class="skill-controls" hidden><label for="skill-search">Find a skill</label><div><input type="search" id="skill-search" placeholder="Try Rust, RAG, or SQLite" aria-controls="skill-list"><button type="button" class="outline" data-clear>Clear</button></div><p class="skill-status" role="status"></p></div>
       <div class="skill-list" id="skill-list">
-        <section class="skill-group"><h3>Programming languages</h3><ul><li>Rust</li><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>SQL</li><li>C++</li><li>Java</li><li>Shell</li><li>HTML/CSS</li><li>QML</li></ul></section>
-        <section class="skill-group"><h3>AI &amp; data</h3><ul><li>llama.cpp</li><li>whisper.cpp</li><li>txtai</li><li>RAG</li><li>Embeddings</li><li>CUDA</li><li>pydantic</li><li>Pandas</li><li>NumPy</li><li>Matplotlib</li></ul></section>
-        <section class="skill-group"><h3>Web &amp; databases</h3><ul><li>React</li><li>Vite</li><li>Tailwind</li><li>Electron</li><li>Qt</li><li>SQLite</li><li>MariaDB</li><li>SpacetimeDB</li><li>REST APIs</li><li>Flask</li><li>PyO3/maturin</li></ul></section>
-        <section class="skill-group"><h3>Systems &amp; DevOps</h3><ul><li>Linux administration</li><li>CI/CD</li><li>Git integration and release</li><li>SSH</li><li>Tailscale</li><li>Raspberry Pi fleets</li><li>Infrastructure</li></ul></section>
-        <section class="skill-group"><h3>Graphics &amp; 3D</h3><ul><li>Three.js</li><li>WebGL Rendering</li><li>glTF and KTX2 Asset Optimization</li><li>Blender</li></ul></section>
-        <section class="skill-group"><h3>Concepts</h3><ul><li>Systems Architecture</li><li>Database Management</li><li>Natural Language Processing (NLP)</li><li>Technical Writing</li><li>Performance Optimization</li></ul></section>
-        <section class="skill-group"><h3>Professional skills</h3><ul><li>Communication</li><li>Teamwork</li><li>Leadership</li></ul></section>
-        <section class="skill-group"><h3>Languages</h3><ul><li>English — Fluent</li><li>Urdu — Native</li><li>Hindi — Native</li><li>Arabic — Basic</li></ul></section>
+        <!-- A skill with an href points at the section that demonstrates it.
+             A skill without one is a placeholder until evidence is added; it
+             looks the same but goes nowhere. -->
+        <section class="skill-group"><h3>Programming languages</h3><ul>
+          <li><a href="#solarspell-internship">Rust</a></li>
+          <li><a href="#archivist">Python</a></li>
+          <li><a href="#miqat">TypeScript</a></li>
+          <li><a href="#spinal-board">JavaScript</a></li>
+          <li><a href="#solarspell-internship">SQL</a></li>
+          <li><a>C++</a></li>
+          <li><a>Java</a></li>
+          <li><a>Shell</a></li>
+          <li><a href="#solarspell-internship">HTML/CSS</a></li>
+          <li><a>QML</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>AI &amp; data</h3><ul>
+          <li><a href="#archivist">llama.cpp</a></li>
+          <li><a href="#archivist">whisper.cpp</a></li>
+          <li><a href="#archivist">txtai</a></li>
+          <li><a href="#archivist">RAG</a></li>
+          <li><a href="#archivist">Embeddings</a></li>
+          <li><a href="#archivist">Hybrid search (BM25 + vectors)</a></li>
+          <li><a href="#archivist">Reranking</a></li>
+          <li><a href="#archivist">Speech-to-text</a></li>
+          <li><a href="#archivist">Vision models</a></li>
+          <li><a href="#solarspell-internship">Full-text search</a></li>
+          <li><a href="#archivist">CUDA</a></li>
+          <li><a>pydantic</a></li>
+          <li><a>Pandas</a></li>
+          <li><a>NumPy</a></li>
+          <li><a>Matplotlib</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Web &amp; databases</h3><ul>
+          <li><a href="#scheduler">React</a></li>
+          <li><a>Vite</a></li>
+          <li><a>Tailwind</a></li>
+          <li><a href="#spinal-board">Electron</a></li>
+          <li><a href="#spinal-board">Node.js</a></li>
+          <li><a>Qt</a></li>
+          <li><a href="#solarspell-internship">SQLite</a></li>
+          <li><a>MariaDB</a></li>
+          <li><a href="#scheduler">SpacetimeDB</a></li>
+          <li><a href="#scheduler">Cloudflare Workers</a></li>
+          <li><a href="#scheduler">Durable Objects</a></li>
+          <li><a href="#scheduler">LiveKit</a></li>
+          <li><a href="#miqat">Service Workers</a></li>
+          <li><a href="#miqat">Canvas</a></li>
+          <li><a href="#miqat">esbuild</a></li>
+          <li><a>REST APIs</a></li>
+          <li><a>Flask</a></li>
+          <li><a href="#archivist">PyO3/maturin</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Systems &amp; DevOps</h3><ul>
+          <li><a href="#game-server">Linux administration</a></li>
+          <li><a href="#game-server">Ubuntu</a></li>
+          <li><a href="#solarspell-internship">CI/CD</a></li>
+          <li><a href="#solarspell-internship">Git integration and release</a></li>
+          <li><a href="#solarspell-internship">SSH</a></li>
+          <li><a href="#game-server">Tailscale</a></li>
+          <li><a href="#game-server">Syncthing</a></li>
+          <li><a href="#game-server">Backups</a></li>
+          <li><a href="#solarspell-internship">Raspberry Pi fleets</a></li>
+          <li><a href="#solarspell-internship">Wi-Fi access points</a></li>
+          <li><a href="#spinal-board">Desktop app packaging</a></li>
+          <li><a href="#game-server">Infrastructure</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Testing</h3><ul>
+          <li><a href="#archivist">Unit testing</a></li>
+          <li><a href="#scheduler">Playwright</a></li>
+          <li><a href="#spinal-board">End-to-end testing</a></li>
+          <li><a href="#scheduler">Integration testing</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Graphics &amp; 3D</h3><ul>
+          <li><a>Three.js</a></li>
+          <li><a>WebGL Rendering</a></li>
+          <li><a>glTF and KTX2 Asset Optimization</a></li>
+          <li><a>Blender</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Concepts</h3><ul>
+          <li><a href="#archivist">Systems Architecture</a></li>
+          <li><a href="#solarspell-internship">Database Management</a></li>
+          <li><a href="#archivist">Natural Language Processing (NLP)</a></li>
+          <li><a href="#writing-tutor">Technical Writing</a></li>
+          <li><a href="#archivist">Performance Optimization</a></li>
+          <li><a href="#scheduler">Real-time systems</a></li>
+          <li><a href="#miqat">Offline-first design</a></li>
+          <li><a href="#solarspell-internship">Edge computing</a></li>
+          <li><a href="#solarspell-internship">Logging</a></li>
+          <li><a href="#scheduler">Rate limiting</a></li>
+          <li><a href="#miqat">Internationalization &amp; RTL</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Professional skills</h3><ul>
+          <li><a href="#writing-tutor">Communication</a></li>
+          <li><a href="#solarspell-internship">Teamwork</a></li>
+          <li><a href="#leadership">Leadership</a></li>
+          <li><a href="#writing-tutor">Mentoring</a></li>
+          <li><a href="#writing-tutor">Editing</a></li>
+          <li><a href="#leadership">Event planning</a></li>
+          <li><a href="#leadership">Delegation</a></li>
+          <li><a href="#game-server">Open-source publishing</a></li>
+          <li><a href="#ysu">Video production</a></li>
+          <li><a href="#ysu">Research</a></li>
+        </ul></section>
+        <section class="skill-group"><h3>Languages</h3><ul>
+          <li><a href="#writing-tutor">English — Fluent</a></li>
+          <li><a>Urdu — Native</a></li>
+          <li><a>Hindi — Native</a></li>
+          <li><a>Arabic — Basic</a></li>
+        </ul></section>
       </div>
     </div></section>
   </main>
