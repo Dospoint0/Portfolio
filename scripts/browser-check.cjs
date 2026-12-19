@@ -125,7 +125,7 @@ async function checkPortfolio(page, url) {
 
   // Content that was removed must stay gone.
   const body = await page.locator('body').innerText();
-  for (const gone of [/Expected/i, /Bookstore/, /Docker/, /Google Cloud/, /ROCm/, /multi-GPU/i, /Available to start/i]) {
+  for (const gone of [/Expected/i, /Bookstore/, /Docker/, /Google Cloud/, /ROCm/, /multi-GPU/i, /Available to start/i, /miqat/i, /whisper\.cpp/]) {
     assert.doesNotMatch(body, gone);
   }
   assert.equal(await page.locator('a[href^="tel:"]').count(), 0);
@@ -184,26 +184,27 @@ async function checkPortfolio(page, url) {
 
   // Project links.
   assert.equal(await page.locator('#scheduler').getByRole('link', { name: /live app/ }).getAttribute('href'), 'https://naiflohani.com/scheduler/');
-  assert.equal(await page.locator('#miqat').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://naiflohani.com/wallprayer/');
-  assert.equal(await page.locator('.project-card').count(), 5);
+  assert.equal(await page.locator('#prayer-wallpaper').getByRole('link', { name: /live studio/ }).getAttribute('href'), 'https://naiflohani.com/wallprayer/');
+  assert.equal(await page.locator('.project-card').count(), 6);
+  assert.equal(await page.locator('#bunker').getByRole('link', { name: /Open the site/ }).getAttribute('href'), 'https://naiflohani.com/');
   assert.equal(await page.locator('#spinal-board').getByRole('link', { name: /browser edition/ }).getAttribute('href'), 'https://naiflohani.com/spinal-board/');
-  assert.deepEqual(await page.locator('.project-card').evaluateAll((cards) => cards.map((card) => card.id)), ['archivist', 'scheduler', 'spinal-board', 'game-server', 'miqat']);
+  assert.deepEqual(await page.locator('.project-card').evaluateAll((cards) => cards.map((card) => card.id)), ['archivist', 'spinal-board', 'scheduler', 'prayer-wallpaper', 'bunker', 'game-server']);
 
   const menu = page.getByRole('button', { name: 'Menu', exact: true });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Résumé chapters' }).getByRole('link', { name: 'Skills', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Find a skill' });
   const skillList = page.locator('#skill-list');
-  assert.equal(await skillList.locator('li').count(), 88);
-  assert.equal(await skillList.locator('li > a').count(), 88);
+  assert.equal(await skillList.locator('li').count(), 90);
+  assert.equal(await skillList.locator('li > a').count(), 90);
   assert.deepEqual(await skillList.locator('a[href]').evaluateAll((links) => links.filter((link) =>
     !link.getAttribute('href').startsWith('#') ||
     !document.getElementById(link.hash.slice(1))?.matches('[data-skill-evidence][tabindex="-1"]'),
   ).map((link) => link.textContent)), []);
   // Skills without evidence yet are placeholders that look like the rest.
   const placeholders = skillList.locator('a:not([href])');
-  assert.equal(await placeholders.count(), 16);
-  for (const name of ['C++', 'Pandas', 'Blender', 'Arabic — Basic']) {
+  assert.equal(await placeholders.count(), 14);
+  for (const name of ['C++', 'Pandas', 'Qt', 'Arabic — Basic']) {
     assert.ok(await placeholders.getByText(name, { exact: true }).isVisible());
   }
   const looks = (el) => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.borderColor, s.textDecorationLine, s.textDecorationColor, s.fontWeight, s.cursor, s.padding].join('|'); };
@@ -240,7 +241,7 @@ async function checkPortfolio(page, url) {
   await search.fill('unknown-skill');
   assert.match(await page.locator('.skill-status').innerText(), /No matching skills/);
   await page.emulateMedia({ media: 'print' });
-  assert.equal(await skillList.locator('li:visible').count(), 88);
+  assert.equal(await skillList.locator('li:visible').count(), 90);
   assert.ok(await page.locator('.club-stat').isVisible());
   assert.ok(await tutor.isVisible());
   await page.emulateMedia({ media: 'screen' });
@@ -419,7 +420,7 @@ async function checkTrail(page, url) {
     assert.ok(!(await staticMast.getByRole('button', { name: 'Menu' }).isVisible()));
     await staticMast.getByRole('link', { name: 'Projects' }).click();
     await staticPage.locator('#projects:target').waitFor();
-    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 88);
+    assert.equal(await staticPage.locator('#skill-list li:visible').count(), 90);
     await staticPage.locator('#skill-list').getByRole('link', { name: 'Leadership', exact: true }).click();
     await staticPage.locator('#leadership:target').waitFor();
     assert.ok(await staticPage.getByRole('link', { name: 'Open case study' }).isVisible());
