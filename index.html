@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f6ead1">
-  <meta name="description" content="Naif Lohani, software engineer in Riyadh, Saudi Arabia, working on backend services, systems and AI. Résumé, SolarSPELL case study, and projects including a local multimodal RAG assistant and a real-time scheduler.">
+  <meta name="description" content="Naif Lohani, software engineer in Riyadh, Saudi Arabia, working on backend services, systems and AI. Résumé, SolarSPELL case study, and projects including a local multimodal RAG assistant, an animated wallpaper creator, a real-time group scheduler, a prayer-times wallpaper studio, and a Three.js 3D portfolio.">
   <title>Naif Lohani — Software Engineer · Backend, Systems &amp; AI</title>
   <link rel="canonical" href="https://naiflohani.com/Portfolio/">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -47,7 +47,7 @@
     ],
     "hasCredential": {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "Bachelor of Science in Computer Science", "dateCreated": "2026-05", "recognizedBy": {"@type": "CollegeOrUniversity", "name": "Arizona State University"}},
     "award": ["President’s Award, Youngstown State University (Spring 2022, Fall 2022, Spring 2023, Fall 2023)", "English Excellence Award (Fall 2023)"],
-    "knowsAbout": ["Backend development", "Systems administration", "Linux", "Retrieval-augmented generation", "Rust", "Python", "TypeScript", "SQLite", "SpacetimeDB", "Real-time applications"],
+    "knowsAbout": ["Backend development", "Systems administration", "Linux", "Retrieval-augmented generation", "Rust", "Python", "TypeScript", "SQLite", "SpacetimeDB", "Real-time applications", "llama.cpp", "Electron", "Three.js", "WebGL", "Playwright", "Progressive web apps"],
     "knowsLanguage": [
       {"@type": "Language", "name": "English", "alternateName": "en"},
       {"@type": "Language", "name": "Urdu", "alternateName": "ur"},
@@ -95,7 +95,7 @@
     </section>
     <div class="quick-look"><div class="frame quick-inner" aria-label="At a glance">
       <div><span>01 / IN THE FIELD</span><strong>SolarSPELL at ASU</strong></div>
-      <div><span>02 / SELECTED BUILDS</span><strong>Five engineering projects</strong></div>
+      <div><span>02 / SELECTED BUILDS</span><strong>Six engineering projects</strong></div>
       <div><span>03 / EDUCATION</span><strong>B.S. in Computer Science</strong></div>
     </div></div>
 
@@ -116,14 +116,14 @@
     </div></section>
 
     <section id="projects" class="chapter projects" aria-labelledby="projects-title"><div class="frame">
-      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 02 / PROJECT EXPERIENCE</p><h2 id="projects-title">Selected <em>builds.</em></h2><p>Five projects spanning local AI, real-time collaboration, desktop and browser tools, self-hosted infrastructure, and offline web apps.</p></div>
+      <div class="chapter-head" data-reveal="rise"><p class="kicker"><span></span> 02 / PROJECT EXPERIENCE</p><h2 id="projects-title">Selected <em>builds.</em></h2><p>Six projects spanning local AI, desktop and browser tools, real-time collaboration, offline web apps, 3D graphics, and self-hosted infrastructure.</p></div>
       <div class="project-grid">
         <article id="archivist" class="project-card project-feature" aria-labelledby="archivist-title" tabindex="-1" data-skill-evidence data-reveal="rise">
           <div class="feature-copy">
             <div>
               <p class="kicker">01 / LOCAL AI <b class="badge">In development</b></p>
               <h3 id="archivist-title">Archivist</h3><p class="org">Local Multimodal RAG Assistant</p>
-              <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> returns the original passages that answer the question, each with its citation; a language model chooses and checks the evidence but never writes the quote. Original files are never edited.</p>
+              <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device within a 4&nbsp;GB VRAM budget, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> returns the whole original passage that answers the question, with its citation; a language model chooses the evidence and checks each passage for relevance, but never writes the quote. Original files are never edited.</p>
               <p class="stack">Python · Rust/PyO3 · llama.cpp · faster-whisper · Transformers · txtai · CUDA</p>
               <p class="project-links"><a href="https://github.com/Dospoint0/archivist">Source on GitHub <span aria-hidden="true">↗</span></a></p>
             </div>
@@ -131,37 +131,38 @@
               <li>Python application with a Rust core (PyO3/maturin) that scans the vault, hashes files, and tracks what changed, so each sync reprocesses only new and edited material.</li>
               <li>Retrieval runs on the CPU: BM25 and vector search through txtai, one-hop expansion along the wikilink graph, and a reranker. Two extractive readers propose evidence, and Qwen3.5 4B settles disagreements and checks each passage. If nothing passes, Archivist says so and points to the closest note.</li>
               <li>Fits a 4&nbsp;GB VRAM budget: only one model is on the GPU while answering, and sync loads its models one at a time. Measured peak: 3.6&nbsp;GB.</li>
-              <li>Evaluated on a public-domain vault of books, audio, and PDFs with 80 labeled questions plus a 40-question challenge set, and benchmark scripts that compare retrieval, readers, and model placement. About 1,500 automated tests, including integration tests.</li>
+              <li>Built a 72-question benchmark (48 answerable, 24 unanswerable) to compare retrievers, readers, and LLM review. The chosen pipeline returned a clean cited passage for 40 of 48 answerable questions and correctly declined 23 of 24 unanswerable ones. These results are exploratory: the questions had already been inspected while the pipeline was being chosen.</li>
+              <li>Crash-safe sync publishes each index update as a new version only after it is complete, so a failed sync leaves the last good index readable. Model downloads are resumable and verified by size and SHA-256 before use, and your corrections to generated pages survive regeneration. About 1,500 automated tests, including integration tests.</li>
             </ul>
           </div>
           <figure class="pipeline" aria-labelledby="pipeline-caption">
             <figcaption id="pipeline-caption"><span class="kicker">FIG. 02 / HOW ARCHIVIST WORKS</span> <span class="pipeline-hint" hidden>Choose a pipeline, then select a stage.</span></figcaption>
             <div class="pipeline-tabs" role="tablist" aria-label="Archivist pipelines" hidden>
               <button type="button" role="tab" id="tab-sync" aria-controls="pipe-sync" aria-selected="true">Sync <small>files → index</small></button>
-              <button type="button" role="tab" id="tab-ask" aria-controls="pipe-ask" aria-selected="false" tabindex="-1">Ask <small>question → verified answer</small></button>
+              <button type="button" role="tab" id="tab-ask" aria-controls="pipe-ask" aria-selected="false" tabindex="-1">Ask <small>question → cited passages</small></button>
             </div>
             <section class="pipeline-panel" id="pipe-sync" aria-labelledby="pipe-sync-title">
               <h4 id="pipe-sync-title">Sync pipeline</h4>
               <ol class="pipeline-steps">
-                <li><h5>Scan</h5><span class="where">Rust core</span><p>Walks the folder, hashes each file, and compares it with the manifest to find new, changed, deleted, and edited files. If nothing changed, sync stops here.</p></li>
+                <li><h5>Scan</h5><span class="where">Rust core</span><p>Walks the folder, hashes each file, and compares it with the manifest to find new, changed, and deleted files, plus your edits to generated pages. If nothing changed, sync stops here.</p></li>
                 <li><h5>Convert</h5><span class="where">Audio · PDF · images</span><p>Transcribes audio with timestamps, extracts PDF text page by page, and sends images and scanned pages to a vision model. The results are saved as text companions next to the originals.</p></li>
                 <li><h5>Extract</h5><span class="where">Fact store</span><p>Pulls entities, aliases, and dated facts from changed notes and new companions into a fact store.</p></li>
                 <li><h5>Summarize</h5><span class="where">Entities · folders</span><p>Writes status lines for changed entities and summaries for changed folders and their parents, deepest first.</p></li>
-                <li><h5>Write</h5><span class="where">Generated notes</span><p>Writes entity pages, folder summaries, and link companions with wikilinks, and removes stale generated files. Source files are never edited.</p></li>
-                <li><h5>Index</h5><span class="where">txtai</span><p>Updates only the changed documents in the keyword, vector, and link-graph index.</p></li>
+                <li><h5>Write</h5><span class="where">Generated notes</span><p>Writes entity pages, folder summaries, and link companions with wikilinks, reapplies your corrections so they survive regeneration, and removes stale generated files. Source files are never edited.</p></li>
+                <li><h5>Index</h5><span class="where">txtai</span><p>Updates only the changed documents in the keyword, vector, and link-graph index, then publishes the result as a new index version. Until that succeeds, questions keep using the last published version.</p></li>
                 <li><h5>Commit</h5><span class="where">Rust core</span><p>Records hashes for the sources that made it through every stage. Anything that failed stays pending for the next sync.</p></li>
               </ol>
             </section>
             <section class="pipeline-panel" id="pipe-ask" aria-labelledby="pipe-ask-title">
               <h4 id="pipe-ask-title">Ask pipeline</h4>
               <ol class="pipeline-steps">
-                <li><h5>Question</h5><span class="where">Model loading</span><p>Answers “not found” straight away for a blank question or a missing index. Search models and readers run on the CPU; one Qwen3.5 4B model stays loaded on the GPU between questions.</p></li>
-                <li><h5>Hybrid search</h5><span class="where">BM25 + vectors</span><p>Keyword scores and Qwen3 embedding scores are blended by txtai.</p></li>
+                <li><h5>Question</h5><span class="where">Model loading</span><p>Opens the last published index and answers “not found” straight away for a blank question or a missing index. Search models and readers run on the CPU; one Qwen3.5 4B model stays loaded on the GPU between questions.</p></li>
+                <li><h5>Hybrid search</h5><span class="where">BM25 + vectors</span><p>Keyword scores and Qwen3 embedding scores, both computed on the CPU, are blended by txtai.</p></li>
                 <li><h5>Graph expand</h5><span class="where">Wikilinks</span><p>Adds chunks from notes one wikilink away from those results.</p></li>
                 <li><h5>Rerank</h5><span class="where">llama.cpp · CPU</span><p>A small cross-encoder scores every candidate and keeps up to eight passages.</p></li>
                 <li><h5>Read</h5><span class="where">Two extractive readers</span><p>TinyRoBERTa and DeBERTa-v3, both trained on SQuAD2, each pick their best answer span. Both must be more confident in an answer than in “no answer”.</p></li>
                 <li><h5>Review</h5><span class="where">Qwen3.5 4B</span><p>When the readers disagree, the model chooses between their candidates, then checks each surviving passage on its own for relevance. It never writes the quote.</p></li>
-                <li><h5>Answer</h5><span class="where">Verified · partial · not found</span><p>Each passage is copied word for word with its citation. The answer is marked verified or partial, or “not found” with a pointer to the closest note.</p></li>
+                <li><h5>Answer</h5><span class="where">Verified · partial · not found</span><p>The whole original passage is returned with its citation, and a passage shared by several lines is shown once. The answer is marked verified when every line of the question found a passage that passed review, partial when only some did, or “not found” with a pointer to the closest note.</p></li>
               </ol>
             </section>
             <div class="pipeline-detail" hidden>
@@ -171,7 +172,18 @@
             </div>
           </figure>
         </article>
-        <article id="scheduler" class="project-card" aria-labelledby="scheduler-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">02 / REAL-TIME SYSTEMS</p><h3 id="scheduler-title">Real-Time Group Scheduler</h3>
+        <article id="spinal-board" class="project-card" aria-labelledby="spinal-board-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">02 / DESKTOP &amp; BROWSER APP</p><h3 id="spinal-board-title">Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
+          <p>A desktop and browser editor that turns Spine 3.7–4.2 skeletons, images, and video into interactive wallpapers. Place skeletons, images, GIFs, videos, and experimental Live2D models from your own content folder, give each an animation, click and hold hitboxes, voice lines, and speech bubbles, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
+          <ul class="impact">
+            <li>Loads the matching Spine runtime for each skeleton from 3.7 through 4.2, and draws the scene on a WebGL stage. A searchable animation browser groups hundreds of animations on large rigs.</li>
+            <li>Export writes a static package containing only the assets the scene uses, plus a Wallpaper Engine project file and a ZIP.</li>
+            <li>Electron desktop app with a Windows installer on GitHub Releases, plus a browser edition, covered by 355 Playwright end-to-end tests.</li>
+            <li>Profiling found a fix that cuts library scan time about 35×: matching audio clips once per folder instead of once per image took a synthetic 4,000-image scan from 166.5&nbsp;ms to 4.8&nbsp;ms. The fix is documented in the performance audit and not yet merged.</li>
+          </ul>
+          <p class="stack">Electron · JavaScript · Node.js · WebGL · Playwright</p>
+          <p class="project-links"><a href="https://naiflohani.com/spinal-board/">Open the browser edition <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
+        </article>
+        <article id="scheduler" class="project-card" aria-labelledby="scheduler-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">03 / REAL-TIME SYSTEMS</p><h3 id="scheduler-title">Real-Time Group Scheduler</h3>
           <p>A live availability board for up to 12 people. Votes are shown in each viewer’s time zone and combine into a consensus heat map, alongside live text and voice chat, member accounts, and opt-in email summaries.</p>
           <ul class="impact">
             <li>The SpacetimeDB backend enforces seat limits and rate limits, and sessions delete themselves.</li>
@@ -181,17 +193,26 @@
           <p class="stack">React 19 · TypeScript · SpacetimeDB · Cloudflare Workers · LiveKit · Playwright</p>
           <p class="project-links"><a href="https://naiflohani.com/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="spinal-board" class="project-card" aria-labelledby="spinal-board-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">03 / DESKTOP &amp; BROWSER APP</p><h3 id="spinal-board-title">Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
-          <p>A desktop and browser app for composing animated characters, images, and video into interactive wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, click and hold reactions, speech bubbles, and audio, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
+        <article id="prayer-wallpaper" class="project-card" aria-labelledby="prayer-wallpaper-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">04 / OFFLINE WEB APP</p><h3 id="prayer-wallpaper-title">Prayer-Times Wallpaper &amp; Studio</h3>
+          <p>A live prayer-times wallpaper with an offline-installable studio for designing, previewing, and downloading it. Times are calculated on the device and nothing is sent to a server. Exports run in Wallpaper Engine, Lively Wallpaper, a browser, or on Wayland desktops such as Hyprland and Sway through a Python launcher.</p>
           <ul class="impact">
-            <li>Supports Spine 3.7 through 4.2 skeletons by loading the matching runtime for each one. An asset workspace searches and groups hundreds of animations on large rigs.</li>
-            <li>Export writes a static package containing only the assets the scene uses, plus a Wallpaper Engine project file and a ZIP.</li>
-            <li>Electron desktop app with a Windows installer on GitHub Releases, plus a browser edition, with Playwright end-to-end tests.</li>
+            <li>TypeScript prayer-time and Hijri engine around the PrayTime library, with 11 calculation methods and English or Arabic with right-to-left layout. Tests compare its output with published timetables for Riyadh, London, and Singapore.</li>
+            <li>Render styles from an arch-framed Ottoman layout to a dot-matrix LED board, and a time-travel preview that scrubs the wallpaper through the day.</li>
+            <li>Designs are shared as compressed links with a QR code, without a server.</li>
+            <li>Installable, offline-first studio: a content-hashed service worker, with the download ZIP built in the browser.</li>
           </ul>
-          <p class="stack">Electron · JavaScript · Node.js · WebGL</p>
-          <p class="project-links"><a href="https://naiflohani.com/spinal-board/">Open the browser edition <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
+          <p class="stack">TypeScript · JavaScript · esbuild · Canvas · Service Worker · Python</p>
+          <p class="project-links"><a href="https://naiflohani.com/wallprayer/">Open the live studio <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/wallprayer">Source <span aria-hidden="true">↗</span></a></p>
         </article>
-        <article id="game-server" class="project-card" aria-labelledby="game-server-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">04 / INFRASTRUCTURE</p><h3 id="game-server-title">Self-Hosted Game &amp; Collaboration Server</h3>
+        <article id="bunker" class="project-card" aria-labelledby="bunker-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">05 / 3D WEB</p><h3 id="bunker-title">The Bunker</h3><p class="org">3D Portfolio (naiflohani.com)</p>
+          <p>My personal site: a Three.js room that projects Blender Cycles renders onto GLB depth geometry, with day/night lighting.</p>
+          <ul class="impact">
+            <li>A day render and a night render are blended for the lighting change; the GLB supplies depth, picking, and the geometry for live content such as the clock and calendar.</li>
+          </ul>
+          <p class="stack">TypeScript · Three.js · WebGL · Vite · Blender</p>
+          <p class="project-links"><a href="https://naiflohani.com/">Open the site <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/dospoint0.github.io">Source <span aria-hidden="true">↗</span></a></p>
+        </article>
+        <article id="game-server" class="project-card" aria-labelledby="game-server-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">06 / INFRASTRUCTURE</p><h3 id="game-server-title">Self-Hosted Game &amp; Collaboration Server</h3>
           <p>An Ubuntu cloud server I run that hosts Foundry Virtual Tabletop and its modules, with Tailscale for private access.</p>
           <ul class="impact">
             <li>LiveKit for video calls, Syncthing to keep the server in sync with my local machine, and two-copy backups.</li>
@@ -199,16 +220,6 @@
           </ul>
           <p class="stack">Ubuntu · Tailscale · Syncthing · LiveKit · Node.js</p>
           <p class="project-links"><a href="https://github.com/Dospoint0/escapeR">escapeR source <span aria-hidden="true">↗</span></a></p>
-        </article>
-        <article id="miqat" class="project-card" aria-labelledby="miqat-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">05 / OFFLINE WEB APP</p><h3 id="miqat-title">Miqat</h3>
-          <p>A live prayer-times wallpaper with a studio site for designing, previewing, and downloading it. Times are calculated on the device and nothing is sent to a server. It runs in Wallpaper Engine, Lively Wallpaper, a browser, or on Hyprland and Sway through a Python launcher.</p>
-          <ul class="impact">
-            <li>TypeScript engine around the PrayTime library, with 11 calculation methods, Hijri dates, and English or Arabic with right-to-left layout. Tests compare its output with published timetables.</li>
-            <li>Designs are shared as compressed links with a QR code, without a server.</li>
-            <li>Installable, offline-first studio: a content-hashed service worker, with the download ZIP built in the browser.</li>
-          </ul>
-          <p class="stack">TypeScript · JavaScript · esbuild · Canvas · Service Worker · Python</p>
-          <p class="project-links"><a href="https://naiflohani.com/wallprayer/">Open the live studio <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/wallprayer">Source <span aria-hidden="true">↗</span></a></p>
         </article>
       </div>
     </div></section>
@@ -228,7 +239,7 @@
     </div></section>
 
     <section id="leadership" class="chapter leadership" aria-labelledby="leadership-title" tabindex="-1" data-skill-evidence><div class="frame leadership-grid">
-      <div class="chapter-head" data-reveal="left"><p class="kicker"><span></span> 04 / LEADERSHIP &amp; ACTIVITIES</p><h2 id="leadership-title">Founding <em>three clubs.</em></h2><p>I founded and lead three clubs: tabletop games, comics, and books. Across all three, I plan events, recruit members, and delegate tasks.</p></div>
+      <div class="chapter-head" data-reveal="left"><p class="kicker"><span></span> 04 / LEADERSHIP &amp; ACTIVITIES</p><h2 id="leadership-title">Founding <em>three clubs.</em></h2><p>I founded and led three clubs: tabletop games, comics, and books. Across all three, I planned events, recruited members, and delegated tasks.</p></div>
       <div class="club-stat" data-reveal="stamp"><strong>20</strong> <span>MEMBERS ACROSS THREE CLUBS</span></div>
     </div></section>
 
@@ -242,7 +253,7 @@
         <section class="skill-group"><h3>Programming languages</h3><ul>
           <li><a href="#solarspell-internship">Rust</a></li>
           <li><a href="#archivist">Python</a></li>
-          <li><a href="#miqat">TypeScript</a></li>
+          <li><a href="#prayer-wallpaper">TypeScript</a></li>
           <li><a href="#spinal-board">JavaScript</a></li>
           <li><a href="#solarspell-internship">SQL</a></li>
           <li><a>C++</a></li>
@@ -254,6 +265,7 @@
         <section class="skill-group"><h3>AI &amp; data</h3><ul>
           <li><a href="#archivist">llama.cpp</a></li>
           <li><a href="#archivist">faster-whisper</a></li>
+          <li><a href="#archivist">Transformers</a></li>
           <li><a href="#archivist">txtai</a></li>
           <li><a href="#archivist">RAG</a></li>
           <li><a href="#archivist">Embeddings</a></li>
@@ -281,9 +293,10 @@
           <li><a href="#scheduler">Cloudflare Workers</a></li>
           <li><a href="#scheduler">Durable Objects</a></li>
           <li><a href="#scheduler">LiveKit</a></li>
-          <li><a href="#miqat">Service Workers</a></li>
-          <li><a href="#miqat">Canvas</a></li>
-          <li><a href="#miqat">esbuild</a></li>
+          <li><a href="#prayer-wallpaper">Service Workers</a></li>
+          <li><a href="#prayer-wallpaper">Canvas</a></li>
+          <li><a href="#prayer-wallpaper">esbuild</a></li>
+          <li><a href="#prayer-wallpaper">PWAs</a></li>
           <li><a>REST APIs</a></li>
           <li><a>Flask</a></li>
           <li><a href="#archivist">PyO3/maturin</a></li>
@@ -309,10 +322,10 @@
           <li><a href="#scheduler">Integration testing</a></li>
         </ul></section>
         <section class="skill-group"><h3>Graphics &amp; 3D</h3><ul>
-          <li><a>Three.js</a></li>
-          <li><a href="#spinal-board">WebGL Rendering</a></li>
+          <li><a href="#bunker">Three.js</a></li>
+          <li><a href="#spinal-board">WebGL</a></li>
           <li><a>glTF and KTX2 Asset Optimization</a></li>
-          <li><a>Blender</a></li>
+          <li><a href="#bunker">Blender</a></li>
         </ul></section>
         <section class="skill-group"><h3>Concepts</h3><ul>
           <li><a href="#archivist">Systems Architecture</a></li>
@@ -321,11 +334,11 @@
           <li><a href="#writing-tutor">Technical Writing</a></li>
           <li><a href="#archivist">Performance Optimization</a></li>
           <li><a href="#scheduler">Real-time systems</a></li>
-          <li><a href="#miqat">Offline-first design</a></li>
+          <li><a href="#prayer-wallpaper">Offline-first design</a></li>
           <li><a href="#solarspell-internship">Edge computing</a></li>
           <li><a href="#solarspell-internship">Logging</a></li>
           <li><a href="#scheduler">Rate limiting</a></li>
-          <li><a href="#miqat">Internationalization &amp; RTL</a></li>
+          <li><a href="#prayer-wallpaper">Internationalization &amp; RTL</a></li>
         </ul></section>
         <section class="skill-group"><h3>Professional skills</h3><ul>
           <li><a href="#writing-tutor">Communication</a></li>
