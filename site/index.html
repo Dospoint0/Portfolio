@@ -123,16 +123,15 @@
             <div>
               <p class="kicker">01 / LOCAL AI <b class="badge">In development</b></p>
               <h3 id="archivist-title">Archivist</h3><p class="org">Local Multimodal RAG Assistant</p>
-              <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> answers with one-sentence claims, each backed by a quote from a cited note. Original files are never edited.</p>
-              <p class="stack">Python · Rust/PyO3 · llama.cpp · whisper.cpp · txtai · CUDA</p>
+              <p>A privacy-first assistant that answers questions over notes, PDFs, audio, and images entirely on-device, using hybrid keyword, semantic, and graph retrieval. <strong>Sync</strong> turns each file into a text companion saved next to the original and builds the index. <strong>Ask</strong> returns the original passages that answer the question, each with its citation; a language model chooses and checks the evidence but never writes the quote. Original files are never edited.</p>
+              <p class="stack">Python · Rust/PyO3 · llama.cpp · faster-whisper · Transformers · txtai · CUDA</p>
               <p class="project-links"><a href="https://github.com/Dospoint0/archivist">Source on GitHub <span aria-hidden="true">↗</span></a></p>
             </div>
             <ul class="impact">
               <li>Python application with a Rust core (PyO3/maturin) that scans the vault, hashes files, and tracks what changed, so each sync reprocesses only new and edited material.</li>
-              <li>Hybrid retrieval: BM25 keyword and vector search through txtai, one-hop expansion along the wikilink graph, then a llama.cpp reranker.</li>
-              <li>Every quote in an answer is checked against the source passage it cites. Claims that fail get one retry and are then dropped; if none survive, Archivist says so and points to the closest note.</li>
-              <li>Designed for a 4&nbsp;GB VRAM budget: sync loads one model at a time, and the models used to answer a question must fit together.</li>
-              <li>Each module is covered by unit tests. Still to come: connecting real models, integration tests, and an evaluation set.</li>
+              <li>Retrieval runs on the CPU: BM25 and vector search through txtai, one-hop expansion along the wikilink graph, and a reranker. Two extractive readers propose evidence, and Qwen3.5 4B settles disagreements and checks each passage. If nothing passes, Archivist says so and points to the closest note.</li>
+              <li>Fits a 4&nbsp;GB VRAM budget: only one model is on the GPU while answering, and sync loads its models one at a time. Measured peak: 3.6&nbsp;GB.</li>
+              <li>Evaluated on a public-domain vault of books, audio, and PDFs with 80 labeled questions plus a 40-question challenge set, and benchmark scripts that compare retrieval, readers, and model placement. About 1,500 automated tests, including integration tests.</li>
             </ul>
           </div>
           <figure class="pipeline" aria-labelledby="pipeline-caption">
@@ -156,13 +155,13 @@
             <section class="pipeline-panel" id="pipe-ask" aria-labelledby="pipe-ask-title">
               <h4 id="pipe-ask-title">Ask pipeline</h4>
               <ol class="pipeline-steps">
-                <li><h5>Question</h5><span class="where">Model loading</span><p>Answers “not found” straight away for a blank question or a missing index. Otherwise it loads the embedding, reranker, and answer models together.</p></li>
-                <li><h5>Hybrid search</h5><span class="where">BM25 + vectors</span><p>Keyword and vector scores are blended by txtai, and the top 20 chunks go forward.</p></li>
-                <li><h5>Graph expand</h5><span class="where">Wikilinks</span><p>Adds up to 10 chunks from notes one wikilink away from those results.</p></li>
-                <li><h5>Rerank</h5><span class="where">llama.cpp</span><p>A cross-encoder scores every candidate and keeps the best 8 passages.</p></li>
-                <li><h5>Draft</h5><span class="where">Answer model</span><p>The model writes one-sentence claims as JSON, each with a verbatim quote and the passage it came from.</p></li>
-                <li><h5>Verify</h5><span class="where">Quote check</span><p>Each quote must appear word for word in the passage it cites, after normalizing case, punctuation, and whitespace.</p></li>
-                <li><h5>Answer</h5><span class="where">Verified · partial · not found</span><p>Failed claims get one retry with feedback. The answer is marked verified or partial, or “not found” with a pointer to the closest note.</p></li>
+                <li><h5>Question</h5><span class="where">Model loading</span><p>Answers “not found” straight away for a blank question or a missing index. Search models and readers run on the CPU; one Qwen3.5 4B model stays loaded on the GPU between questions.</p></li>
+                <li><h5>Hybrid search</h5><span class="where">BM25 + vectors</span><p>Keyword scores and Qwen3 embedding scores are blended by txtai.</p></li>
+                <li><h5>Graph expand</h5><span class="where">Wikilinks</span><p>Adds chunks from notes one wikilink away from those results.</p></li>
+                <li><h5>Rerank</h5><span class="where">llama.cpp · CPU</span><p>A small cross-encoder scores every candidate and keeps up to eight passages.</p></li>
+                <li><h5>Read</h5><span class="where">Two extractive readers</span><p>TinyRoBERTa and DeBERTa-v3, both trained on SQuAD2, each pick their best answer span. Both must be more confident in an answer than in “no answer”.</p></li>
+                <li><h5>Review</h5><span class="where">Qwen3.5 4B</span><p>When the readers disagree, the model chooses between their candidates, then checks each surviving passage on its own for relevance. It never writes the quote.</p></li>
+                <li><h5>Answer</h5><span class="where">Verified · partial · not found</span><p>Each passage is copied word for word with its citation. The answer is marked verified or partial, or “not found” with a pointer to the closest note.</p></li>
               </ol>
             </section>
             <div class="pipeline-detail" hidden>
@@ -183,13 +182,13 @@
           <p class="project-links"><a href="https://naiflohani.com/scheduler/">Open the live app <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/scheduler">Source <span aria-hidden="true">↗</span></a></p>
         </article>
         <article id="spinal-board" class="project-card" aria-labelledby="spinal-board-title" tabindex="-1" data-skill-evidence data-reveal="right"><p class="kicker">03 / DESKTOP &amp; BROWSER APP</p><h3 id="spinal-board-title">Spinal Board</h3><p class="org">Animated Wallpaper Creator</p>
-          <p>A desktop and browser app for composing animated characters, images, and video into interactive wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, a click reaction, and audio, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
+          <p>A desktop and browser app for composing animated characters, images, and video into interactive wallpapers. Place Spine skeletons, images, GIFs, and videos from your own content folder, give each an animation, click and hold reactions, speech bubbles, and audio, then export an offline package for Wallpaper Engine, Lively, or Octos.</p>
           <ul class="impact">
-            <li>Supports Spine 3.7 through 4.1 skeletons by loading the matching runtime for each one.</li>
+            <li>Supports Spine 3.7 through 4.2 skeletons by loading the matching runtime for each one. An asset workspace searches and groups hundreds of animations on large rigs.</li>
             <li>Export writes a static package containing only the assets the scene uses, plus a Wallpaper Engine project file and a ZIP.</li>
             <li>Electron desktop app with a Windows installer on GitHub Releases, plus a browser edition, with Playwright end-to-end tests.</li>
           </ul>
-          <p class="stack">Electron · JavaScript · Node.js</p>
+          <p class="stack">Electron · JavaScript · Node.js · WebGL</p>
           <p class="project-links"><a href="https://naiflohani.com/spinal-board/">Open the browser edition <span aria-hidden="true">↗</span></a><a href="https://github.com/Dospoint0/spinal-board">Source <span aria-hidden="true">↗</span></a></p>
         </article>
         <article id="game-server" class="project-card" aria-labelledby="game-server-title" tabindex="-1" data-skill-evidence data-reveal="left"><p class="kicker">04 / INFRASTRUCTURE</p><h3 id="game-server-title">Self-Hosted Game &amp; Collaboration Server</h3>
@@ -254,7 +253,7 @@
         </ul></section>
         <section class="skill-group"><h3>AI &amp; data</h3><ul>
           <li><a href="#archivist">llama.cpp</a></li>
-          <li><a href="#archivist">whisper.cpp</a></li>
+          <li><a href="#archivist">faster-whisper</a></li>
           <li><a href="#archivist">txtai</a></li>
           <li><a href="#archivist">RAG</a></li>
           <li><a href="#archivist">Embeddings</a></li>
@@ -264,15 +263,15 @@
           <li><a href="#archivist">Vision models</a></li>
           <li><a href="#solarspell-internship">Full-text search</a></li>
           <li><a href="#archivist">CUDA</a></li>
-          <li><a>pydantic</a></li>
+          <li><a href="#archivist">pydantic</a></li>
           <li><a>Pandas</a></li>
-          <li><a>NumPy</a></li>
+          <li><a href="#archivist">NumPy</a></li>
           <li><a>Matplotlib</a></li>
         </ul></section>
         <section class="skill-group"><h3>Web &amp; databases</h3><ul>
           <li><a href="#scheduler">React</a></li>
-          <li><a>Vite</a></li>
-          <li><a>Tailwind</a></li>
+          <li><a href="#scheduler">Vite</a></li>
+          <li><a href="#scheduler">Tailwind</a></li>
           <li><a href="#spinal-board">Electron</a></li>
           <li><a href="#spinal-board">Node.js</a></li>
           <li><a>Qt</a></li>
@@ -311,7 +310,7 @@
         </ul></section>
         <section class="skill-group"><h3>Graphics &amp; 3D</h3><ul>
           <li><a>Three.js</a></li>
-          <li><a>WebGL Rendering</a></li>
+          <li><a href="#spinal-board">WebGL Rendering</a></li>
           <li><a>glTF and KTX2 Asset Optimization</a></li>
           <li><a>Blender</a></li>
         </ul></section>

@@ -168,9 +168,9 @@ async function checkPortfolio(page, url) {
   assert.equal(await askTab.getAttribute('aria-selected'), 'true');
   assert.ok(await pipeline.locator('#pipe-ask').isVisible());
   assert.ok(!(await pipeline.locator('#pipe-sync').isVisible()));
-  await pipeline.getByRole('button', { name: /Verify/ }).click();
-  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 6 of 7 · Verify/i);
-  assert.match(await pipeline.locator('.pipeline-text').innerText(), /word for word/);
+  await pipeline.getByRole('button', { name: /Review/ }).click();
+  assert.match(await pipeline.locator('.pipeline-count').innerText(), /stage 6 of 7 · Review/i);
+  assert.match(await pipeline.locator('.pipeline-text').innerText(), /never writes the quote/);
   assert.equal(await pipeline.locator('.stage[data-done]:visible').count(), 5);
   const next = pipeline.getByRole('button', { name: 'Next →' });
   await next.click();
@@ -202,8 +202,8 @@ async function checkPortfolio(page, url) {
   ).map((link) => link.textContent)), []);
   // Skills without evidence yet are placeholders that look like the rest.
   const placeholders = skillList.locator('a:not([href])');
-  assert.equal(await placeholders.count(), 21);
-  for (const name of ['C++', 'NumPy', 'Blender', 'Arabic — Basic']) {
+  assert.equal(await placeholders.count(), 16);
+  for (const name of ['C++', 'Pandas', 'Blender', 'Arabic — Basic']) {
     assert.ok(await placeholders.getByText(name, { exact: true }).isVisible());
   }
   const looks = (el) => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.borderColor, s.textDecorationLine, s.textDecorationColor, s.fontWeight, s.cursor, s.padding].join('|'); };
