@@ -412,7 +412,8 @@ async function checkTrail(page, url) {
         .href,
     );
     await checkCompactMast(page, home);
-    const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 280, height: 440 } });
+    // Reduced motion turns off smooth scrolling, so in-page jumps finish before the next click.
+    const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 280, height: 440 }, reducedMotion: 'reduce' });
     await staticPage.goto(home);
     const staticMast = staticPage.getByRole('banner');
     assert.ok(!(await staticMast.getByRole('button', { name: 'Menu' }).isVisible()));
