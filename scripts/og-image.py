@@ -15,14 +15,14 @@ PAPER, LIGHT, INK, RUST, GOLD = "#f6ead1", "#fff3dd", "#351f1a", "#9c3d2a", "#ed
 STRIPES = ["#811638", "#0b7978", "#fcb632", "#f27238", "#c32327"]
 
 
-def inter(size, weight):
-    font = ImageFont.truetype(str(ROOT / "vendor/inter.woff2"), size)
-    font.set_variation_by_axes([weight])
+def sans(size, weight):
+    # DM Sans axes: optical size, then weight.
+    font = ImageFont.truetype(str(ROOT / "vendor/dm-sans.woff2"), size)
+    font.set_variation_by_axes([min(max(size, 9), 40), weight])
     return font
 
 
-serif = ImageFont.truetype(str(ROOT / "vendor/instrument-serif.ttf"), 178)
-serif_italic = ImageFont.truetype(str(ROOT / "vendor/instrument-serif-italic.ttf"), 178)
+display = ImageFont.truetype(str(ROOT / "vendor/shrikhand.woff2"), 132)
 
 card = Image.new("RGB", (W, H), PAPER)
 draw = ImageDraw.Draw(card)
@@ -33,14 +33,14 @@ for i, colour in enumerate(STRIPES):
 
 left = 104
 draw.line([left, 92, left + 34, 92], fill=INK, width=3)
-draw.text((left + 46, 92), "SOFTWARE ENGINEER", font=inter(22, 700), fill=INK, anchor="lm")
-draw.text((left, 128), "Backend, Systems & AI", font=inter(28, 600), fill=RUST, anchor="lm")
+draw.text((left + 46, 92), "SOFTWARE ENGINEER", font=sans(22, 700), fill=INK, anchor="lm")
+draw.text((left, 128), "Backend, Systems & AI", font=sans(28, 600), fill=RUST, anchor="lm")
 
-draw.text((left - 6, 168), "Naif", font=serif, fill=INK, anchor="la")
-draw.text((left - 6, 300), "Lohani", font=serif_italic, fill=RUST, anchor="la")
+draw.text((left - 4, 180), "Naif", font=display, fill=INK, anchor="la")
+draw.text((left - 4, 330), "Lohani", font=display, fill=RUST, anchor="la")
 
-draw.text((left, 530), "RIYADH, SAUDI ARABIA", font=inter(21, 700), fill=INK, anchor="lm")
-draw.text((left, 564), "github.com/Dospoint0", font=inter(21, 500), fill=INK, anchor="lm")
+draw.text((left, 530), "RIYADH, SAUDI ARABIA", font=sans(21, 700), fill=INK, anchor="lm")
+draw.text((left, 564), "github.com/Dospoint0", font=sans(21, 500), fill=INK, anchor="lm")
 
 # Poster in a gold mat with the hero's hard ink shadow.
 poster = Image.open(ROOT / "vintage-computers.webp").convert("RGB")
