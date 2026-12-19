@@ -114,7 +114,7 @@ async function checkPortfolio(page, url) {
   assert.match(await page.getByRole('link', { name: 'Vintage Poster with Computers by vvstudio' }).getAttribute('href'), /magnific\.com\/free-vector\/vintage-poster-with-computers_1064906\.htm/);
   await page.getByRole('link', { name: 'Explore my work' }).click();
   await page.locator('#experience:target').waitFor();
-  await page.locator('nav a[href="#experience"][aria-current="location"]').waitFor();
+  await page.locator('nav a[href="#experience"][aria-current="location"]').waitFor({ state: 'attached' });
   assert.ok(await page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--progress')) > 0));
   assert.equal(await page.locator('.entered').count(), 0);
   const tutor = page.locator('#writing-tutor');
@@ -189,7 +189,9 @@ async function checkPortfolio(page, url) {
   assert.equal(await page.locator('#spinal-board').getByRole('link', { name: /browser edition/ }).getAttribute('href'), 'https://naiflohani.com/spinal-board/');
   assert.deepEqual(await page.locator('.project-card').evaluateAll((cards) => cards.map((card) => card.id)), ['archivist', 'scheduler', 'spinal-board', 'game-server', 'miqat']);
 
-  await page.getByRole('link', { name: 'Skills', exact: true }).click();
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Résumé chapters' }).getByRole('link', { name: 'Skills', exact: true }).click();
   const search = page.getByRole('searchbox', { name: 'Find a skill' });
   const skillList = page.locator('#skill-list');
   assert.equal(await skillList.locator('li').count(), 88);
@@ -245,6 +247,7 @@ async function checkPortfolio(page, url) {
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   assert.equal(await search.inputValue(), '');
   await page.evaluate(() => { window.print = () => { window.didPrint = true; }; });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('button', { name: 'Print résumé' }).click();
   assert.equal(await page.evaluate(() => window.didPrint), true);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -252,6 +255,49 @@ async function checkPortfolio(page, url) {
   await page.waitForURL('**/solarspell.html');
   await page.goto(`${url}#workbench`);
   await page.waitForURL('**/solarspell.html#workbench');
+}
+
+async function checkCompactMast(page, url) {
+  await page.setViewportSize({ width: 280, height: 440 });
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready);
+  const mast = page.getByRole('banner');
+  const menu = mast.getByRole('button', { name: 'Menu', exact: true });
+  const nav = mast.getByRole('navigation', { name: 'Résumé chapters' });
+  const header = await mast.boundingBox();
+  assert.ok(header.height <= 60, `Collapsed masthead is ${header.height}px tall`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(!(await nav.isVisible()));
+
+  await menu.press('Enter');
+  await nav.waitFor();
+  assert.equal(await nav.getByRole('link').count(), 5);
+  const panel = await page.locator('#mast-actions').boundingBox();
+  assert.ok(panel.x >= 0 && panel.x + panel.width <= 280);
+  assert.ok(panel.y >= header.y + header.height && panel.y + panel.height <= 440);
+  assert.equal((await mast.boundingBox()).height, header.height);
+  await page.keyboard.press('Tab');
+  assert.ok(await nav.getByRole('link', { name: 'Experience' }).evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Escape');
+  await nav.waitFor({ state: 'hidden' });
+  assert.ok(await menu.evaluate((el) => el === document.activeElement));
+
+  await menu.click();
+  await nav.getByRole('link', { name: 'Projects' }).click();
+  await nav.waitFor({ state: 'hidden' });
+  const projects = page.locator('#projects:target');
+  await projects.waitFor();
+  assert.ok((await projects.boundingBox()).y >= header.height);
+  assert.equal((await mast.boundingBox()).y, 0);
+
+  // Resizing while the menu is open restores inline links and resets the menu.
+  await menu.click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await menu.waitFor({ state: 'hidden' });
+  await nav.waitFor();
+  await page.setViewportSize({ width: 280, height: 440 });
+  await menu.waitFor();
+  await nav.waitFor({ state: 'hidden' });
 }
 
 async function checkProjectEvidenceMotion(page, url) {
@@ -365,8 +411,13 @@ async function checkTrail(page, url) {
       pathToFileURL(path.resolve(__dirname, "../SolarSPELL Portfolio.html"))
         .href,
     );
-    const staticPage = await browser.newPage({ javaScriptEnabled: false });
+    await checkCompactMast(page, home);
+    const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 280, height: 440 } });
     await staticPage.goto(home);
+    const staticMast = staticPage.getByRole('banner');
+    assert.ok(!(await staticMast.getByRole('button', { name: 'Menu' }).isVisible()));
+    await staticMast.getByRole('link', { name: 'Projects' }).click();
+    await staticPage.locator('#projects:target').waitFor();
     assert.equal(await staticPage.locator('#skill-list li:visible').count(), 88);
     await staticPage.locator('#skill-list').getByRole('link', { name: 'Leadership', exact: true }).click();
     await staticPage.locator('#leadership:target').waitFor();

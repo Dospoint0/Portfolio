@@ -7,9 +7,28 @@
     return;
   }
 
-  const print = document.querySelector('[data-print]');
+  const mast = document.querySelector('.masthead');
+  const mastActions = document.querySelector('#mast-actions');
+  const narrowMast = matchMedia('(max-width: 43rem)');
+  const hasPopover = typeof mastActions.hidePopover === 'function';
+  const closeMenu = () => {
+    if (hasPopover && mastActions.matches(':popover-open')) mastActions.hidePopover();
+  };
+  if (hasPopover) {
+    const updateMenu = () => {
+      closeMenu();
+      mastActions.toggleAttribute('popover', narrowMast.matches);
+    };
+    updateMenu();
+    narrowMast.addEventListener('change', updateMenu);
+    mastActions.querySelector('nav').addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeMenu();
+    });
+  }
+  const mastOffset = () => narrowMast.matches && !hasPopover ? 0 : mast.offsetHeight;
+  const print = mast.querySelector('[data-print]');
   print.hidden = false;
-  print.addEventListener('click', () => window.print());
+  print.addEventListener('click', () => { closeMenu(); window.print(); });
 
   const search = document.querySelector('#skill-search');
   const groups = [...document.querySelectorAll('.skill-group')];
@@ -117,8 +136,7 @@
   for (const hidden of pipeline.querySelectorAll('.pipeline-tabs, .pipeline-hint, .pipeline-detail')) hidden.hidden = false;
   show(active, 0);
 
-  const mast = document.querySelector('.masthead');
-  const chapters = [...mast.querySelectorAll('nav a')].map((link) => ({
+  const chapters = [...mastActions.querySelectorAll('nav a')].map((link) => ({
     link, section: document.getElementById(link.hash.slice(1)),
   }));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -355,7 +373,7 @@
     pending = false;
     const max = root.scrollHeight - innerHeight;
     const y = scrollY;
-    const mastHeight = mast.offsetHeight;
+    const mastHeight = mastOffset();
     let current;
     for (const { link, section } of chapters) {
       if (section.getBoundingClientRect().top <= mastHeight + Math.max(32, innerHeight * 0.18)) current = link;
@@ -396,7 +414,7 @@
       observer.disconnect();
       highlightedProject = project;
       project.classList.add('evidence-arrived');
-    }, { rootMargin: `-${mast.offsetHeight}px 0px -${Math.round(innerHeight * .3)}px 0px` });
+    }, { rootMargin: `${-mastOffset()}px 0px -${Math.round(innerHeight * .3)}px 0px` });
     projectArrival.observe(document.getElementById(project.getAttribute('aria-labelledby')));
   }
   addEventListener('hashchange', highlightProject);
