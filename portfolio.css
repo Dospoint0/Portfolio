@@ -1,10 +1,12 @@
-@font-face{font-family:Instrument;src:url(vendor/instrument-serif.ttf) format('truetype');font-display:swap}
-@font-face{font-family:Instrument;src:url(vendor/instrument-serif-italic.ttf) format('truetype');font-style:italic;font-display:swap}
-@font-face{font-family:Inter;src:url(vendor/inter.woff2) format('woff2');font-display:swap;font-weight:100 900}
-:root{--paper:#f6ead1;--light:#fff3dd;--ink:#351f1a;--rust:#9c3d2a;--gold:#edb753;--line:#351f1a42;--serif:Instrument,Georgia,serif;--mono:ui-monospace,monospace;--mast-height:5rem;scroll-padding-top:calc(var(--mast-height) + 1rem)}
+/* 70s poster type: Shrikhand for display headings, DM Sans for text and card
+   titles, DM Mono for labels. All three are Latin subsets under the OFL. */
+@font-face{font-family:Shrikhand;src:url(vendor/shrikhand.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DM Sans';src:url(vendor/dm-sans.woff2) format('woff2');font-display:swap;font-weight:100 1000}
+@font-face{font-family:'DM Mono';src:url(vendor/dm-mono-medium.woff2) format('woff2');font-display:swap;font-weight:500}
+:root{--paper:#f6ead1;--light:#fff3dd;--ink:#351f1a;--rust:#9c3d2a;--gold:#edb753;--line:#351f1a42;--display:Shrikhand,Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--mast-height:5rem;scroll-padding-top:calc(var(--mast-height) + 1rem)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{position:relative;isolation:isolate;margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.65 Inter,system-ui,sans-serif}
+body{position:relative;isolation:isolate;margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.65 var(--sans)}
 /* The five swatches from 70s_retro_vector.png. The ribbon is fixed to the
    viewport and drawn on a canvas; scrolling lays more of it down. */
 .retro-trail{--wine:#811638;--teal:#0b7978;--amber:#fcb632;--orange:#f27238;--scarlet:#c32327;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:.60}
@@ -33,15 +35,18 @@ button{cursor:pointer}
 .progress{position:absolute;top:100%;left:0;width:100%;height:3px;background:var(--rust);transform:scaleX(var(--progress,0));transform-origin:left;pointer-events:none}
 .outline,.solid{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;border:1px solid currentColor;padding:.55rem .9rem;font-size:.84rem;font-weight:700;text-decoration:none;background:transparent;color:inherit;line-height:1.35}
 .outline:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mast-menu{display:none}
+.mast-actions:not([popover]){display:contents}
 .solid{padding:.8rem 1.1rem;background:var(--rust);color:var(--light);border-color:var(--rust)}
 .solid:hover{background:var(--ink);border-color:var(--ink)}
 .hero{min-height:min(43rem,calc(100svh - 5rem));display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,7rem);align-items:center;padding-block:clamp(2.75rem,7vw,6rem)}
 .kicker{margin:0 0 .9rem;font:700 .75rem/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .kicker span{display:inline-block;vertical-align:middle;width:1.7rem;border-top:2px solid;margin-right:.45rem}
 h1,h2,h3,p,figure{margin-top:0}
-h1,h2,h3{font-family:var(--serif);font-weight:400}
-h1{font-size:clamp(6rem,12vw,12rem);line-height:.74;letter-spacing:-.045em;margin:.16em 0 .25em}
-h1 em,h2 em{color:var(--rust)}
+h1,h2{font-family:var(--display);font-weight:400}
+h3{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(4.6rem,9.5vw,9.5rem);line-height:.9;letter-spacing:-.01em;margin:.16em 0 .25em}
+h1 em,h2 em{color:var(--rust);font-style:normal}
 h1 em span{color:inherit}
 .intro{max-width:34ch;font-size:clamp(1rem,1.6vw,1.25rem);line-height:1.45;margin-bottom:1.6rem}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem}
@@ -50,11 +55,11 @@ h1 em span{color:inherit}
 .hero-art img{display:block;width:100%;height:auto}
 .hero-art figcaption{display:flex;justify-content:space-between;gap:.5rem;margin-top:.8rem;font:700 .67rem/1.45 var(--mono);letter-spacing:.08em}
 .quick-look{background:var(--ink);color:var(--paper)}
-.quick-inner{display:grid;grid-template-columns:repeat(3,1fr);padding-block:1.3rem}
+.quick-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:1.3rem}
 .quick-inner div{padding-inline:clamp(.75rem,3vw,2rem);border-left:1px solid #f6ead161}
 .quick-inner div:first-child{border:0;padding-left:0}
 .quick-inner span,.club-stat span{display:block;color:var(--gold);font:700 .7rem/1.45 var(--mono);letter-spacing:.1em}
-.quick-inner strong{font:400 clamp(1.25rem,2.45vw,2rem)/1.15 var(--serif)}
+.quick-inner strong{font:700 clamp(1.25rem,2.45vw,2rem)/1.15 var(--sans)}
 .chapter{padding-block:clamp(3.5rem,8vw,7rem);overflow:clip}
 .chapter-head{margin-bottom:clamp(1.75rem,4vw,3.4rem)}
 /* Every block of text sits on an opaque card, like the project cards, so the
@@ -66,7 +71,7 @@ h1 em span{color:inherit}
 .leadership .chapter-head{width:auto;padding:0;background:none;border:0}
 .timeline-card{padding:clamp(1.3rem,3.5vw,2.5rem)}
 .chapter-head p:last-child{max-width:52ch;margin-bottom:0}
-h2{font-size:clamp(3.35rem,8vw,7.2rem);letter-spacing:-.035em;line-height:.88;margin-bottom:.24em}
+h2{font-size:clamp(2.8rem,6.4vw,5.8rem);line-height:.95;margin-bottom:.24em}
 h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .role{display:grid;grid-template-columns:1.55fr 1fr;border:1px solid var(--line)}
 .role-copy,.feature{padding:clamp(1.3rem,3.5vw,3rem)}
@@ -103,7 +108,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .pipeline-steps li{counter-increment:stage;position:relative;min-width:0;border:1px solid var(--ink);background:var(--paper);padding:.55rem .6rem .65rem}
 .pipeline-steps li::before{content:counter(stage,decimal-leading-zero);display:block;font:700 .66rem/1 var(--mono);letter-spacing:.1em;color:var(--rust);margin-bottom:.35rem}
 .pipeline-steps li:not(:last-child)::after{content:'';position:absolute;top:50%;right:calc(-.5rem - 1px);width:.5rem;border-top:2px solid var(--ink)}
-.pipeline-steps h5{margin:0;font:400 1.3rem/1.05 var(--serif);overflow-wrap:anywhere}
+.pipeline-steps h5{margin:0;font:800 1.2rem/1.05 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
 .pipeline-steps .where{display:block;margin-top:.3rem;font:600 .66rem/1.35 var(--mono);letter-spacing:.03em;color:#713026}
 .pipeline-steps p{margin:.45rem 0 0;font-size:.8rem;line-height:1.45}
 /* With JavaScript, each stage becomes a button and its text moves to the detail panel. */
@@ -112,7 +117,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .pipeline[data-live] .pipeline-steps li::before{content:none}
 .pipeline[data-live] .pipeline-steps p{display:none}
 .stage{display:block;flex:1;min-width:0;border:1px solid var(--ink);background:var(--paper);padding:.55rem .6rem .65rem;text-align:left}
-.stage .name{font:400 1.3rem/1.05 var(--serif);overflow-wrap:anywhere}
+.stage .name{font:800 1.2rem/1.05 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
 .stage .num{display:block;font:700 .66rem/1 var(--mono);letter-spacing:.1em;color:var(--rust);margin-bottom:.35rem}
 .stage:hover{background:var(--light);transform:translateY(-2px)}
 .stage[data-done]{background:#edb75366}
@@ -139,7 +144,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 .leadership-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem;align-items:center}
 .leadership .chapter-head{margin-bottom:0}
 .club-stat{text-align:center;border:1px solid #f6ead18c;padding:1.3rem;box-shadow:inset 0 0 0 .4rem #803627,inset 0 0 0 calc(.4rem + 1px) #f6ead18c}
-.club-stat strong{display:block;color:var(--gold);font:italic 400 clamp(5rem,11vw,10rem)/.9 var(--serif);margin-bottom:.8rem}
+.club-stat strong{display:block;color:var(--gold);font:400 clamp(5rem,11vw,10rem)/.9 var(--display);margin-bottom:.8rem}
 .skill-controls{max-width:30rem;margin-bottom:1rem;padding:1rem 1.2rem}
 .skill-controls label{font-weight:700;font-size:.85rem}
 .skill-controls div{display:flex;gap:.45rem;margin-top:.25rem}
@@ -189,11 +194,29 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
   .pipeline-nav{grid-column:1;grid-row:auto;margin-top:.5rem}
 }
 @media (max-width:43rem){
+  :root{--mast-height:0px}
+  /* Without the disclosure, keep the links visible but out of the sticky bar. */
+  .masthead{position:relative}
+  .masthead:has(.mast-actions[popover]){position:sticky}
+  .mast-inner:has(.mast-actions[popover]){display:flex;min-height:3.5rem;padding-block:.3rem}
+  .mast-inner:has(.mast-actions[popover]) .mast-menu{display:inline-flex;min-height:2.75rem}
+  .mast-actions:popover-open{display:grid;gap:.5rem;position:fixed;inset:var(--mast-height) 1rem auto auto;width:min(100% - 2rem,17rem);max-height:calc(100dvh - var(--mast-height) - .5rem);overflow:auto;margin:0;padding:.65rem;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:.25rem .25rem 0 var(--ink)}
+  .mast-actions:popover-open nav{display:grid;gap:0}
+  .mast-actions:popover-open nav a{display:flex;align-items:center;min-height:2.75rem;padding-inline:.65rem}
+  .mast-actions:popover-open .print{justify-self:start;min-height:2.75rem}
   .hero,.role,.project-grid,.leadership-grid,.skill-list{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:clamp(2.5rem,17vw,5rem)}
+  h2{font-size:clamp(1.7rem,10.5vw,2.8rem)}
+  .quick-inner strong{display:block;font-size:1rem}
   .hero-art{width:min(100%,28rem)}
   .feature{border-left:0;border-top:1px solid var(--line)}
   .club-stat{width:min(100%,22rem)}
   .quick-inner span{font-size:.6rem}
+}
+@media (max-width:20rem){
+  .quick-inner{grid-template-columns:1fr;padding-block:.35rem}
+  .quick-inner div,.quick-inner div:first-child{padding:.55rem 0}
+  .quick-inner div{border-left:0;border-top:1px solid #f6ead161}
 }
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
@@ -206,7 +229,7 @@ h3{font-size:clamp(1.8rem,3vw,2.75rem);line-height:1;margin-bottom:.45em}
 }
 @media print{
   @page{margin:14mm}
-  body{background:white;color:black;font:10pt/1.35 Inter,sans-serif}
+  body{background:white;color:black;font:10pt/1.35 var(--sans)}
   .masthead,.hero-art,.retro-trail,.actions,.quick-look,.skill-controls,.pipeline,.footer,.skip,.kicker span,.chapter-head>p:last-child:not(.kicker){display:none!important}
   .leadership .chapter-head>p:last-child{display:block!important}
   .frame,.club-stat{width:auto}
